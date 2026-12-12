@@ -485,17 +485,35 @@
      MODAL TRACKING PESANAN
 ========================= -->
 <div class="modal-overlay" id="trackingModal" onclick="closeTrackingModalOutside(event)">
-  <div class="modal-box feature-modal">
-    <button class="modal-close" onclick="closeTrackingModal()">×</button>
-    <h3>📦 Cek Status Pesanan (v.BETA)</h3>
-    <p class="modal-subtext">Masukkan kode pesanan dan kunci cek dari pesan WhatsApp checkout-mu.</p>
-    <div class="tracking-search tracking-search-stack">
-      <input id="trackingCodeInput" placeholder="Kode pesanan, contoh: NS-00000001" autocomplete="off">
-      <input id="trackingTokenInput" type="password" placeholder="Kunci cek pesanan" autocomplete="off" spellcheck="false">
-      <button onclick="trackOrder()">Cek status</button>
+  <section class="modal-box feature-modal tracking-modal-card" role="dialog" aria-modal="true" aria-labelledby="trackingTitle">
+    <button class="modal-close tracking-close" type="button" onclick="closeTrackingModal()" aria-label="Tutup pelacakan pesanan">×</button>
+    <div class="tracking-heading">
+      <div class="tracking-heading-icon" aria-hidden="true">📦</div>
+      <div>
+        <p class="tracking-eyebrow">NAJIBSTORE · PELACAKAN</p>
+        <h3 id="trackingTitle">Lacak pesanan</h3>
+        <p class="tracking-intro">Lihat perkembangan pesananmu langsung dari sistem.</p>
+      </div>
     </div>
-    <div id="trackingResult"></div>
-  </div>
+
+    <form class="tracking-form" onsubmit="event.preventDefault();trackOrder()">
+      <div class="tracking-field">
+        <label for="trackingCodeInput">Kode pesanan</label>
+        <input id="trackingCodeInput" name="order_code" type="text" placeholder="Contoh: NS-00000001" autocomplete="off" required>
+      </div>
+      <div class="tracking-field">
+        <label for="trackingTokenInput">Kunci cek pesanan</label>
+        <div class="tracking-token-control">
+          <input id="trackingTokenInput" name="tracking_token" type="password" placeholder="Tempel kunci dari WhatsApp" autocomplete="off" spellcheck="false" required>
+          <button class="tracking-token-toggle" id="trackingTokenToggle" type="button" onclick="toggleTrackingTokenVisibility()" aria-pressed="false">Tampilkan</button>
+        </div>
+      </div>
+      <button class="tracking-submit" id="trackingSubmitButton" type="submit"><span aria-hidden="true">⌕</span> Lacak pesanan</button>
+    </form>
+
+    <div class="tracking-security-note"><span aria-hidden="true">🔐</span><p>Kode dan kunci cek ada di pesan checkout WhatsApp. Kunci diperlukan agar hanya pemilik pesanan yang dapat melihat statusnya.</p></div>
+    <div id="trackingResult" class="tracking-result" role="status" aria-live="polite"></div>
+  </section>
 </div>
 
 <!-- =========================

@@ -852,9 +852,22 @@ function openTrackingModal(){
 function closeTrackingModal(){
   document.getElementById("trackingModal").classList.remove("show");
   document.getElementById("trackingTokenInput").value="";
+  document.getElementById("trackingTokenInput").type="password";
+  document.getElementById("trackingTokenToggle").textContent="Tampilkan";
+  document.getElementById("trackingTokenToggle").setAttribute("aria-pressed","false");
+  document.getElementById("trackingResult").textContent="";
+  document.getElementById("trackingResult").className="tracking-result";
   checkLockScroll();
 }
 function closeTrackingModalOutside(e){ if(e.target.id==="trackingModal") closeTrackingModal(); }
+function toggleTrackingTokenVisibility(){
+  const input=document.getElementById("trackingTokenInput");
+  const toggle=document.getElementById("trackingTokenToggle");
+  const isVisible=input.type==="text";
+  input.type=isVisible?"password":"text";
+  toggle.textContent=isVisible?"Tampilkan":"Sembunyikan";
+  toggle.setAttribute("aria-pressed",String(!isVisible));
+}
 function escapeTrackingHtml(value){
   return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
 }
@@ -862,7 +875,11 @@ async function trackOrder(){
   const code=(document.getElementById("trackingCodeInput").value||"").trim().toUpperCase();
   const token=(document.getElementById("trackingTokenInput").value||"").trim().toLowerCase();
   const result=document.getElementById("trackingResult");
-  if(!code||!token){ result.textContent="Masukkan kode pesanan dan kunci cek dari pesan WhatsApp."; return; }
+  const submitButton=document.getElementById("trackingSubmitButton");
+  if(!code||!token){ result.className="tracking-result is-error"; result.textContent="Masukkan kode pesanan dan kunci cek dari pesan WhatsApp."; return; }
+  submitButton.disabled=true;
+  submitButton.innerHTML="<span aria-hidden=\"true\">…</span> Memeriksa pesanan";
+  result.className="tracking-result is-loading";
   result.textContent="Memeriksa status terbaru…";
   try{
     const response=await fetch(TRACK_ORDER_URL,{
@@ -879,10 +896,36 @@ async function trackOrder(){
       selesai:"Selesai",
       dibatalkan:"Dibatalkan"
     };
-    const status=labels[order.status]||"Status belum tersedia";
-    result.innerHTML=`<div class="tracking-card"><div class="tracking-code">${escapeTrackingHtml(order.order_code)}</div><div class="tracking-status">📦 ${escapeTrackingHtml(status)}</div><p>Total pesanan: <b>${rupiah(order.total_rupiah)}</b></p><small>Dibuat: ${escapeTrackingHtml(new Date(order.created_at).toLocaleString("id-ID"))}</small></div>`;
+    if(!labels[order.status]) throw new Error("Status pesanan belum bisa ditampilkan. Hubungi admin toko.");
+    const flow=[
+      {key:"menunggu_konfirmasi",title:"Pesanan diterima",detail:"Pesananmu sudah masuk dan menunggu konfirmasi."},
+      {key:"diproses",title:"Sedang diproses",detail:"Admin sedang menyiapkan pesananmu."},
+      {key:"dikirim",title:"Dalam pengiriman",detail:"Pesanan sudah diserahkan untuk dikirim."},
+      {key:"selesai",title:"Pesanan selesai",detail:"Pesanan telah selesai."}
+    ];
+    const currentIndex=flow.findIndex(step=>step.key===order.status);
+    const timeline=order.status==="dibatalkan"
+      ? `<div class="tracking-cancelled"><span aria-hidden="true">!</span><div><b>Pesanan dibatalkan</b><p>Hubungi admin NajibStore melalui WhatsApp jika perlu bantuan lebih lanjut.</p></div></div>`
+      : `<ol class="tracking-timeline">${flow.map((step,index)=>{
+          const completed=index<currentIndex||order.status==="selesai";
+          const current=index===currentIndex&&order.status!=="selesai";
+          const stateClass=completed?"is-complete":current?"is-current":"is-upcoming";
+          const marker=completed?"✓":String(index+1);
+          return `<li class="tracking-step ${stateClass}"><span class="tracking-step-marker" aria-hidden="true">${marker}</span><div class="tracking-step-copy"><b>${step.title}</b><p>${step.detail}</p></div></li>`;
+        }).join("")}</ol>`;
+    result.className="tracking-result is-success";
+    result.innerHTML=`<article class="tracking-order-card">
+      <div class="tracking-order-top"><div><span class="tracking-order-label">PESANAN</span><h4>${escapeTrackingHtml(order.order_code)}</h4></div><span class="tracking-live-status status-${order.status}">${escapeTrackingHtml(labels[order.status])}</span></div>
+      <div class="tracking-order-meta"><div><span>Total pesanan</span><b>${rupiah(order.total_rupiah)}</b></div><div><span>Dibuat</span><b>${escapeTrackingHtml(new Date(order.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}))}</b></div></div>
+      ${timeline}
+      <p class="tracking-updated-note">Status ditampilkan dari data pesanan terbaru.</p>
+    </article>`;
   }catch(error){
+    result.className="tracking-result is-error";
     result.textContent=error instanceof Error?error.message:"Gagal memeriksa pesanan. Coba lagi.";
+  }finally{
+    submitButton.disabled=false;
+    submitButton.innerHTML="<span aria-hidden=\"true\">⌕</span> Lacak pesanan";
   }
 }
 
