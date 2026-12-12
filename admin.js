@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://jnlkcjezfdhfnmcyleou.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z36aTkYPs4cFMqFKHvhFHg_Ab36sQlU";
+const PRODUCT_IMAGE_BUCKET = "najibstore-product-images";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const STATUS_OPTIONS = [
@@ -19,6 +20,11 @@ const dashboard = document.getElementById("dashboard");
 const dashboardMessage = document.getElementById("dashboardMessage");
 const ordersList = document.getElementById("ordersList");
 const adminIdentity = document.getElementById("adminIdentity");
+const productList = document.getElementById("productList");
+const productForm = document.getElementById("productForm");
+const catalogMessage = document.getElementById("catalogMessage");
+let productCache = [];
+let productPreviewUrl = null;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -64,6 +70,17 @@ async function verifyAdmin() {
   setAdminVisible(data.user);
   await loadOrders();
   return true;
+}
+
+function setAdminTab(tab) {
+  const showCatalog = tab === "catalog";
+  document.getElementById("ordersTab").classList.toggle("is-active", !showCatalog);
+  document.getElementById("catalogTab").classList.toggle("is-active", showCatalog);
+  document.getElementById("ordersTab").setAttribute("aria-selected", String(!showCatalog));
+  document.getElementById("catalogTab").setAttribute("aria-selected", String(showCatalog));
+  document.getElementById("ordersPanel").hidden = showCatalog;
+  document.getElementById("catalogPanel").hidden = !showCatalog;
+  if (showCatalog) loadProducts();
 }
 
 async function loadOrders() {
@@ -125,6 +142,186 @@ async function loadOrders() {
   }).join("");
 }
 
+function renderProducts() {
+  const query = document.getElementById("productSearch").value.trim().toLowerCase();
+  const visibility = document.getElementById("productVisibilityFilter").value;
+  const visibleProducts = productCache.filter((product) => {
+    const matchesText = `${product.name} ${product.category}`.toLowerCase().includes(query);
+    const matchesVisibility = visibility === "all" ||
+      (visibility === "visible" ? product.is_visible : !product.is_visible);
+    return matchesText && matchesVisibility;
+  });
+
+  if (visibleProducts.length === 0) {
+    productList.innerHTML = '<div class="empty-state">Produk tidak ditemukan.</div>';
+    return;
+  }
+
+  productList.innerHTML = visibleProducts.map((product) => {
+    const image = product.image_path
+      ? `<img src="${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}" loading="lazy">`
+      : '<div class="product-image-placeholder" aria-hidden="true">📦</div>';
+    const badge = product.badge
+      ? `<span class="product-tag">${escapeHtml(product.badge)}</span>`
+      : "";
+    return `
+      <article class="catalog-card">
+        <div class="catalog-card-image">${image}</div>
+        <div class="catalog-card-main">
+          <div class="catalog-card-heading"><div><p class="catalog-category">${escapeHtml(product.category)}${badge}</p><h4>${escapeHtml(product.name)}</h4></div><span class="product-id">#${product.id}</span></div>
+          <div class="catalog-prices"><b>${formatRupiah(product.price_rupiah)}</b><span>${formatRupiah(product.old_price_rupiah)}</span></div>
+          <div class="catalog-state-row"><span class="catalog-state ${product.is_available ? "is-available" : "is-sold-out"}">${product.is_available ? "Tersedia" : "Stok habis"}</span><span class="catalog-state ${product.is_visible ? "is-visible" : "is-hidden"}">${product.is_visible ? "Tampil di toko" : "Disembunyikan"}</span><span class="catalog-rating">★ ${Number(product.rating).toFixed(1)} · ${product.sold_count} terjual</span></div>
+          <p class="catalog-description">${escapeHtml(product.description || "Belum ada deskripsi.")}</p>
+          <div class="catalog-actions">
+            <button class="secondary-button" type="button" data-edit-product="${product.id}">Edit produk</button>
+            <button class="secondary-button" type="button" data-toggle-available="${product.id}" data-next-value="${!product.is_available}">${product.is_available ? "Tandai habis" : "Jadikan tersedia"}</button>
+            <button class="text-button" type="button" data-toggle-visible="${product.id}" data-next-value="${!product.is_visible}">${product.is_visible ? "Sembunyikan" : "Tampilkan"}</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+async function loadProducts() {
+  catalogMessage.textContent = "Memuat katalog…";
+  productList.replaceChildren();
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name, price_rupiah, is_available, category, old_price_rupiah, sold_count, rating, discount_label, badge, image_path, description, is_visible")
+    .order("id", { ascending: true });
+
+  if (error) {
+    catalogMessage.textContent = `Katalog gagal dimuat: ${error.message}`;
+    return;
+  }
+  productCache = data || [];
+  catalogMessage.textContent = `${productCache.length} produk di database. Perubahan harga dan stok akan berlaku saat katalog toko tersambung ke database.`;
+  renderProducts();
+}
+
+function clearProductPreview() {
+  if (productPreviewUrl) URL.revokeObjectURL(productPreviewUrl);
+  productPreviewUrl = null;
+}
+
+function showProductImagePreview(src, label) {
+  const wrap = document.getElementById("imagePreviewWrap");
+  const image = document.getElementById("productImagePreview");
+  const previewLabel = document.getElementById("imagePreviewLabel");
+  image.src = src;
+  previewLabel.textContent = label;
+  wrap.hidden = false;
+}
+
+function openProductEditor(product = null) {
+  productForm.reset();
+  clearProductPreview();
+  productForm.dataset.currentImagePath = product?.image_path || "";
+  document.getElementById("productId").value = product?.id ?? "";
+  document.getElementById("productFormTitle").textContent = product ? "Edit produk" : "Tambah produk";
+  document.getElementById("productName").value = product?.name || "";
+  document.getElementById("productCategory").value = product?.category || "Original";
+  document.getElementById("productPrice").value = product?.price_rupiah ?? "";
+  document.getElementById("productOldPrice").value = product?.old_price_rupiah ?? "";
+  document.getElementById("productDiscount").value = product?.discount_label || "";
+  document.getElementById("productBadge").value = product?.badge || "";
+  document.getElementById("productSold").value = product?.sold_count ?? 0;
+  document.getElementById("productRating").value = product?.rating ?? 5;
+  document.getElementById("productDescription").value = product?.description || "";
+  document.getElementById("productAvailable").checked = product?.is_available ?? true;
+  document.getElementById("productVisible").checked = product?.is_visible ?? true;
+  document.getElementById("productImage").value = "";
+  document.getElementById("imagePreviewWrap").hidden = true;
+  document.getElementById("productImageHelp").textContent = product
+    ? "Foto lama dipertahankan jika tidak memilih foto baru."
+    : "Foto produk diperlukan untuk produk baru.";
+  if (product?.image_path) showProductImagePreview(product.image_path, "Foto saat ini");
+  productForm.hidden = false;
+  productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function toggleProductField(productId, field, value) {
+  catalogMessage.textContent = "Menyimpan perubahan…";
+  const { error } = await supabase.from("products").update({ [field]: value }).eq("id", productId);
+  if (error) {
+    catalogMessage.textContent = `Perubahan gagal disimpan: ${error.message}`;
+    return;
+  }
+  catalogMessage.textContent = "Perubahan produk berhasil disimpan.";
+  await loadProducts();
+}
+
+function validateProductForm() {
+  const price = Number(document.getElementById("productPrice").value);
+  const oldPrice = Number(document.getElementById("productOldPrice").value);
+  const sold = Number(document.getElementById("productSold").value);
+  const rating = Number(document.getElementById("productRating").value);
+  if (![price, oldPrice, sold].every(Number.isSafeInteger) || price < 0 || oldPrice < 0 || sold < 0) {
+    throw new Error("Harga dan jumlah terjual harus berupa bilangan bulat nol atau lebih.");
+  }
+  if (!Number.isFinite(rating) || rating < 0 || rating > 5) {
+    throw new Error("Rating harus berada di antara 0 sampai 5.");
+  }
+  return { price, oldPrice, sold, rating: Math.round(rating * 10) / 10 };
+}
+
+async function saveProduct(event) {
+  event.preventDefault();
+  const button = document.getElementById("saveProductButton");
+  const file = document.getElementById("productImage").files[0];
+  const productId = document.getElementById("productId").value;
+  button.disabled = true;
+  catalogMessage.textContent = "Menyimpan produk…";
+
+  try {
+    const numbers = validateProductForm();
+    const allowedTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    let imagePath = productForm.dataset.currentImagePath || "";
+    if (file) {
+      if (!allowedTypes[file.type] || file.size > 5 * 1024 * 1024) {
+        throw new Error("Pilih foto JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.");
+      }
+      const storagePath = `products/${crypto.randomUUID()}.${allowedTypes[file.type]}`;
+      const { error: uploadError } = await supabase.storage
+        .from(PRODUCT_IMAGE_BUCKET)
+        .upload(storagePath, file, { cacheControl: "3600", contentType: file.type, upsert: false });
+      if (uploadError) throw new Error(`Foto gagal diunggah: ${uploadError.message}`);
+      imagePath = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(storagePath).data.publicUrl;
+    }
+    if (!imagePath) throw new Error("Pilih foto untuk produk baru.");
+
+    const payload = {
+      name: document.getElementById("productName").value.trim(),
+      category: document.getElementById("productCategory").value,
+      price_rupiah: numbers.price,
+      old_price_rupiah: numbers.oldPrice,
+      discount_label: document.getElementById("productDiscount").value.trim(),
+      badge: document.getElementById("productBadge").value,
+      sold_count: numbers.sold,
+      rating: numbers.rating,
+      description: document.getElementById("productDescription").value.trim(),
+      image_path: imagePath,
+      is_available: document.getElementById("productAvailable").checked,
+      is_visible: document.getElementById("productVisible").checked,
+    };
+    const query = productId
+      ? supabase.from("products").update(payload).eq("id", productId)
+      : supabase.from("products").insert(payload);
+    const { error } = await query;
+    if (error) throw new Error(`Produk gagal disimpan: ${error.message}`);
+
+    productForm.hidden = true;
+    productForm.reset();
+    clearProductPreview();
+    catalogMessage.textContent = productId ? "Produk berhasil diperbarui." : "Produk baru berhasil ditambahkan.";
+    await loadProducts();
+  } catch (error) {
+    catalogMessage.textContent = error instanceof Error ? error.message : "Produk gagal disimpan.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submitButton = loginForm.querySelector("button[type=submit]");
@@ -152,6 +349,38 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("refreshButton").addEventListener("click", loadOrders);
+document.getElementById("ordersTab").addEventListener("click", () => setAdminTab("orders"));
+document.getElementById("catalogTab").addEventListener("click", () => setAdminTab("catalog"));
+document.getElementById("refreshProductsButton").addEventListener("click", loadProducts);
+document.getElementById("addProductButton").addEventListener("click", () => openProductEditor());
+document.getElementById("cancelProductButton").addEventListener("click", () => { productForm.hidden = true; clearProductPreview(); });
+productForm.addEventListener("submit", saveProduct);
+document.getElementById("productSearch").addEventListener("input", renderProducts);
+document.getElementById("productVisibilityFilter").addEventListener("change", renderProducts);
+document.getElementById("productImage").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  clearProductPreview();
+  productPreviewUrl = URL.createObjectURL(file);
+  showProductImagePreview(productPreviewUrl, "Pratinjau foto baru");
+});
+productList.addEventListener("click", async (event) => {
+  const editButton = event.target.closest("[data-edit-product]");
+  if (editButton) {
+    const product = productCache.find((item) => String(item.id) === editButton.dataset.editProduct);
+    if (product) openProductEditor(product);
+    return;
+  }
+  const availableButton = event.target.closest("[data-toggle-available]");
+  if (availableButton) {
+    await toggleProductField(availableButton.dataset.toggleAvailable, "is_available", availableButton.dataset.nextValue === "true");
+    return;
+  }
+  const visibleButton = event.target.closest("[data-toggle-visible]");
+  if (visibleButton) {
+    await toggleProductField(visibleButton.dataset.toggleVisible, "is_visible", visibleButton.dataset.nextValue === "true");
+  }
+});
 document.getElementById("logoutButton").addEventListener("click", async () => {
   await supabase.auth.signOut();
   dashboard.hidden = true;

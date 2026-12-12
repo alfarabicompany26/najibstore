@@ -30,19 +30,67 @@
       <p class="notice" id="loginMessage" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="dashboard" id="dashboard" hidden aria-labelledby="ordersTitle">
+    <section class="dashboard" id="dashboard" hidden aria-labelledby="dashboardTitle">
       <div class="dashboard-heading">
         <div>
-          <h2 id="ordersTitle">Pesanan terbaru</h2>
+          <h2 id="dashboardTitle">Manajemen Toko</h2>
           <p class="muted" id="adminIdentity"></p>
         </div>
         <div class="heading-actions">
-          <button class="secondary-button" id="refreshButton" type="button">Muat ulang</button>
           <button class="secondary-button" id="logoutButton" type="button">Keluar</button>
         </div>
       </div>
-      <p class="notice" id="dashboardMessage" role="status" aria-live="polite"></p>
-      <div class="orders-list" id="ordersList" aria-live="polite"></div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Manajemen toko">
+        <button class="admin-tab is-active" id="ordersTab" type="button" role="tab" aria-selected="true" aria-controls="ordersPanel">Pesanan</button>
+        <button class="admin-tab" id="catalogTab" type="button" role="tab" aria-selected="false" aria-controls="catalogPanel">Katalog</button>
+      </div>
+
+      <section id="ordersPanel" class="admin-panel" role="tabpanel" aria-labelledby="ordersTab">
+        <div class="panel-heading">
+          <div><h3>Pesanan terbaru</h3><p class="muted">Pantau pesanan dan ubah statusnya.</p></div>
+          <button class="secondary-button" id="refreshButton" type="button">Muat ulang</button>
+        </div>
+        <p class="notice" id="dashboardMessage" role="status" aria-live="polite"></p>
+        <div class="orders-list" id="ordersList" aria-live="polite"></div>
+      </section>
+
+      <section id="catalogPanel" class="admin-panel" role="tabpanel" aria-labelledby="catalogTab" hidden>
+        <div class="panel-heading">
+          <div><h3>Katalog produk</h3><p class="muted">Atur harga, stok, foto, dan produk yang tampil di toko.</p></div>
+          <div class="heading-actions">
+            <button class="secondary-button" id="refreshProductsButton" type="button">Muat ulang</button>
+            <button class="primary-button" id="addProductButton" type="button">+ Tambah produk</button>
+          </div>
+        </div>
+        <p class="notice" id="catalogMessage" role="status" aria-live="polite"></p>
+
+        <form class="product-editor" id="productForm" hidden>
+          <div class="editor-heading"><div><p class="eyebrow">FORM KATALOG</p><h4 id="productFormTitle">Tambah produk</h4></div><button class="secondary-button" id="cancelProductButton" type="button">Batal</button></div>
+          <input id="productId" type="hidden">
+          <div class="product-form-grid">
+            <div class="product-field product-field-wide"><label for="productName">Nama produk</label><input id="productName" maxlength="160" required></div>
+            <div class="product-field"><label for="productCategory">Kategori</label><select id="productCategory" required><option>Original</option><option>Premium</option><option>Reguler</option><option>Lainnya</option></select></div>
+            <div class="product-field"><label for="productPrice">Harga jual (rupiah)</label><input id="productPrice" type="number" min="0" max="2147483647" step="1" required></div>
+            <div class="product-field"><label for="productOldPrice">Harga coret (rupiah)</label><input id="productOldPrice" type="number" min="0" max="2147483647" step="1" required></div>
+            <div class="product-field"><label for="productDiscount">Label diskon</label><input id="productDiscount" maxlength="20" placeholder="Contoh: 20%"></div>
+            <div class="product-field"><label for="productBadge">Label produk</label><select id="productBadge"><option value="">Tanpa label</option><option value="baru">Baru</option><option value="terlaris">Terlaris</option></select></div>
+            <div class="product-field"><label for="productSold">Jumlah terjual</label><input id="productSold" type="number" min="0" max="2147483647" step="1" required></div>
+            <div class="product-field"><label for="productRating">Rating (0–5)</label><input id="productRating" type="number" min="0" max="5" step="0.1" required></div>
+            <div class="product-field product-field-wide"><label for="productDescription">Deskripsi</label><textarea id="productDescription" rows="3" maxlength="2000"></textarea></div>
+            <div class="product-field product-field-wide"><label for="productImage">Foto produk (JPG, PNG, atau WebP; maks. 5 MB)</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"><div class="image-preview-wrap" id="imagePreviewWrap" hidden><img id="productImagePreview" alt="Pratinjau foto produk"><span id="imagePreviewLabel"></span></div><small class="field-help" id="productImageHelp">Foto produk diperlukan untuk produk baru. Foto lama dipertahankan jika tidak memilih foto baru.</small></div>
+            <label class="product-check"><input id="productAvailable" type="checkbox" checked> Tersedia untuk dibeli</label>
+            <label class="product-check"><input id="productVisible" type="checkbox" checked> Tampilkan di toko</label>
+          </div>
+          <div class="editor-actions"><button class="primary-button" id="saveProductButton" type="submit">Simpan produk</button></div>
+        </form>
+
+        <div class="catalog-tools">
+          <input id="productSearch" type="search" placeholder="Cari nama atau kategori produk…" aria-label="Cari katalog produk">
+          <select id="productVisibilityFilter" aria-label="Filter tampilan produk"><option value="all">Semua produk</option><option value="visible">Tampil di toko</option><option value="hidden">Disembunyikan</option></select>
+        </div>
+        <div class="product-list" id="productList" aria-live="polite"></div>
+      </section>
     </section>
   </main>
 
