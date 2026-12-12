@@ -158,7 +158,7 @@ Deno.serve(async (request) => {
   const productIds = requestedItems.map((item) => item.product_id);
   const { data: products, error: productError } = await supabase
     .from("products")
-    .select("id, name, price_rupiah, is_available")
+    .select("id, name, price_rupiah, is_available, is_visible")
     .in("id", productIds);
 
   if (productError) {
@@ -172,8 +172,8 @@ Deno.serve(async (request) => {
 
   for (const requested of requestedItems) {
     const product = productById.get(requested.product_id);
-    if (!product || !product.is_available) {
-      return jsonResponse(409, { error: "Ada produk yang tidak tersedia. Muat ulang katalog dan coba lagi." });
+    if (!product || !product.is_available || !product.is_visible) {
+      return jsonResponse(409, { error: "Ada produk yang tidak lagi tampil atau tersedia. Muat ulang katalog dan coba lagi." });
     }
     const unitPrice = Number(product.price_rupiah);
     const lineTotal = unitPrice * requested.quantity;

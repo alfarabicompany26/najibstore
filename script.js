@@ -32,7 +32,7 @@ const EMOJI = {
 /* ==================================================
    DATA PRODUK
 ================================================== */
-const products = [
+const fallbackProducts = [
   {
     id:1,
     name:"AMER AL-OUDH 6ml Roll on Original parfum",
@@ -315,6 +315,67 @@ const products = [
   }
 ];
 
+// Katalog lama tetap jadi cadangan supaya toko masih tampil jika API tidak bisa dijangkau.
+let products = fallbackProducts;
+
+function escapeProductHtml(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function mapDatabaseProduct(row) {
+  return {
+    id: Number(row.id),
+    name: String(row.name || ""),
+    category: String(row.category || "Lainnya"),
+    price: Number(row.price_rupiah),
+    oldPrice: Number(row.old_price_rupiah) || 0,
+    sold: Number(row.sold_count) || 0,
+    rating: Number(row.rating) || 0,
+    discount: String(row.discount_label || ""),
+    badge: String(row.badge || ""),
+    image: String(row.image_path || ""),
+    isSoldOut: !row.is_available,
+    isVisible: Boolean(row.is_visible),
+    desc: String(row.description || "")
+  };
+}
+
+async function loadStorefrontProducts() {
+  const catalogStatus = document.getElementById("catalogStatus");
+  const columns = "id,name,price_rupiah,is_available,category,old_price_rupiah,sold_count,rating,discount_label,badge,image_path,description,is_visible";
+  const url = `${SUPABASE_URL}/rest/v1/products?select=${columns}&is_visible=eq.true&order=id.asc`;
+  try {
+    const response = await fetch(url, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Format katalog tidak valid");
+
+    products = rows.map(mapDatabaseProduct).filter(product =>
+      Number.isSafeInteger(product.id) && Number.isSafeInteger(product.price) && product.price >= 0
+    );
+
+    // Perbarui harga, foto, dan status produk di keranjang yang mungkin sudah dibuka.
+    const latestById = new Map(products.map(product => [product.id, product]));
+    cart = cart.map(item => latestById.has(item.id)
+      ? { ...latestById.get(item.id), qty: item.qty }
+      : { ...item, isSoldOut: true, isVisible: false });
+
+    searchProduct();
+    updateCart();
+    renderRecommendations();
+    renderWishlistModal();
+    if (catalogStatus) catalogStatus.textContent = "Katalog diperbarui dari database.";
+  } catch (error) {
+    console.warn("Katalog Supabase belum bisa dimuat; memakai data cadangan.", error);
+    if (catalogStatus) catalogStatus.textContent = "Katalog belum tersambung; sementara menampilkan data cadangan.";
+  }
+}
+
 let cart = [];
 let wishlist = (JSON.parse(localStorage.getItem("najib_wishlist")) || [])
   .map(Number)
@@ -374,10 +435,10 @@ function displayProducts(list){
     return `
       <div class="product" ${product.isSoldOut ? 'style="opacity: 0.65;"' : ''} onclick="openProductModal(${product.id})">
         <div class="product-image">
-          <img src="${product.image}" alt="${product.name}" loading="lazy">
+          <img src="${escapeProductHtml(product.image)}" alt="${escapeProductHtml(product.name)}" loading="lazy">
           
           <span class="discount" ${product.isSoldOut ? 'style="background:#666;"' : ''}>
-            ${product.isSoldOut ? 'HABIS' : '-' + product.discount}
+            ${product.isSoldOut ? 'HABIS' : '-' + escapeProductHtml(product.discount)}
           </span>
 
           ${badgeHTML}
@@ -388,10 +449,10 @@ function displayProducts(list){
         </div>
 
         <div class="product-body">
-          <div class="product-name">${product.name}</div>
+          <div class="product-name">${escapeProductHtml(product.name)}</div>
           <div class="price">${rupiah(product.price)}</div>
           <div><span class="old-price">${rupiah(product.oldPrice)}</span></div>
-          <div class="sold"><span class="rating">★ ${product.rating}</span> &nbsp;•&nbsp; ${product.sold} terjual</div>
+          <div class="sold"><span class="rating">★ ${escapeProductHtml(product.rating)}</span> &nbsp;•&nbsp; ${escapeProductHtml(product.sold)} terjual</div>
 
           ${product.isSoldOut ? `
             <button class="add" style="background:#ccc; color:#666; border-color:#ccc; cursor:not-allowed;" disabled>Stok Habis</button>
@@ -501,10 +562,10 @@ function openProductModal(id){
 
   const body = document.getElementById("modalDetailBody");
   body.innerHTML = `
-    <img src="${product.image}" alt="${product.name}" class="modal-detail-img">
-    <div class="modal-detail-title">${product.name}</div>
+    <img src="${escapeProductHtml(product.image)}" alt="${escapeProductHtml(product.name)}" class="modal-detail-img">
+    <div class="modal-detail-title">${escapeProductHtml(product.name)}</div>
     <div class="modal-detail-price">${rupiah(product.price)} <span class="old-price">${rupiah(product.oldPrice)}</span></div>
-    <div class="modal-detail-desc"><b>Aroma & Deskripsi:</b><br>${product.desc}</div>
+    <div class="modal-detail-desc"><b>Aroma & Deskripsi:</b><br>${escapeProductHtml(product.desc)}</div>
     
     <div style="display:flex; gap:8px; margin-bottom:10px;">
       <button class="add" style="flex:1;" onclick="toggleWishlist(${product.id}); openProductModal(${product.id});">
@@ -598,9 +659,9 @@ function updateCart(){
 
   items.innerHTML = cart.map(item => `
     <div class="cart-item">
-      <div class="cart-img"><img src="${item.image}" alt="${item.name}"></div>
+      <div class="cart-img"><img src="${escapeProductHtml(item.image)}" alt="${escapeProductHtml(item.name)}"></div>
       <div class="cart-info">
-        <div class="cart-name">${item.name}</div>
+        <div class="cart-name">${escapeProductHtml(item.name)}</div>
         <div class="cart-price">${rupiah(item.price)}</div>
         <div class="qty">
           <button onclick="changeQty(${item.id},-1)">−</button>
@@ -739,6 +800,7 @@ function orderGameTopup(){const userId=document.getElementById("gameUserId").val
    INIT
 ================================================== */
 displayProducts(products);updateCart();updateKuotaPackages();renderGameList();renderGamePackages();
+loadStorefrontProducts();
 
 
 /* ==================================================
@@ -817,9 +879,9 @@ function renderRecommendations(){
   c.innerHTML=pool.slice(0,6).map(p=>{
     const fav=wishlist.includes(p.id);
     return `<div class="product recommendation-card" onclick="openProductModal(${p.id})">
-      <div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="discount">-${p.discount}</span>
+      <div class="product-image"><img src="${escapeProductHtml(p.image)}" alt="${escapeProductHtml(p.name)}" loading="lazy"><span class="discount">-${escapeProductHtml(p.discount)}</span>
       <button class="wishlist-btn ${fav?'active':''}" onclick="event.stopPropagation();toggleWishlist(${p.id})">${fav?EMOJI.heart:EMOJI.whiteHeart}</button></div>
-      <div class="product-body"><div class="product-name">${p.name}</div><div class="price">${rupiah(p.price)}</div><div class="sold"><span class="rating">★ ${p.rating}</span> • ${p.sold} terjual</div><button class="add" onclick="event.stopPropagation();addToCart(${p.id})">+ Tambah</button></div>
+      <div class="product-body"><div class="product-name">${escapeProductHtml(p.name)}</div><div class="price">${rupiah(p.price)}</div><div class="sold"><span class="rating">★ ${escapeProductHtml(p.rating)}</span> • ${escapeProductHtml(p.sold)} terjual</div><button class="add" onclick="event.stopPropagation();addToCart(${p.id})">+ Tambah</button></div>
     </div>`;
   }).join("");
 }
@@ -831,7 +893,7 @@ function renderWishlistModal(){
   if(!c) return;
   if(!fav.length){ c.innerHTML=`<div class="wishlist-empty">❤️<br><b>Wishlist masih kosong</b><small>Tekan ❤️ pada produk yang kamu suka.</small></div>`; return; }
   c.innerHTML=`<div class="wishlist-grid">${fav.map(p=>`<div class="wishlist-item">
-    <img src="${p.image}" alt="${p.name}"><div class="wishlist-info"><b>${p.name}</b><strong>${rupiah(p.price)}</strong><small>${p.isSoldOut?'Stok habis':'★ '+p.rating+' • '+p.sold+' terjual'}</small>
+    <img src="${escapeProductHtml(p.image)}" alt="${escapeProductHtml(p.name)}"><div class="wishlist-info"><b>${escapeProductHtml(p.name)}</b><strong>${rupiah(p.price)}</strong><small>${p.isSoldOut?'Stok habis':'★ '+escapeProductHtml(p.rating)+' • '+escapeProductHtml(p.sold)+' terjual'}</small>
     <div class="wishlist-actions"><button onclick="openProductModal(${p.id})">Lihat</button>${p.isSoldOut?'':'<button onclick="addToCart('+p.id+')">+ Keranjang</button>'}<button class="danger" type="button" onclick="toggleWishlist(${p.id})">Hapus</button></div></div></div>`).join("")}</div>`;
 }
 function openWishlistModal(){ renderWishlistModal(); document.getElementById("wishlistModal").classList.add("show"); checkLockScroll(); }

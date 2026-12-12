@@ -480,6 +480,7 @@ button{
    PRODUCTS
 ===================================================== */
 
+.catalog-status{margin:0 0 12px;color:#687266;font-size:12px}
 .products{
   display:grid;
 
