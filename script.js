@@ -2,6 +2,9 @@
    NOMOR WHATSAPP TOKO
 ================================================== */
 const WHATSAPP_NUMBER = "6285781468348";
+const SUPABASE_URL = "https://jnlkcjezfdhfnmcyleou.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z36aTkYPs4cFMqFKHvhFHg_Ab36sQlU";
+const CREATE_ORDER_URL = `${SUPABASE_URL}/functions/v1/create-order`;
 
 /* UNICODE EMOJI CONSTANTS */
 const EMOJI = {
@@ -858,21 +861,57 @@ function trackOrder(){
 /* ==================================================
    CHECKOUT OVERRIDE — VOUCHER + PAYMENT + TRACKING
 ================================================== */
-function checkout(){
+async function checkout(){
   if(cart.length===0){alert("Keranjang masih kosong!");return;}
   const name=document.getElementById("buyerName").value.trim();
   const address=document.getElementById("buyerAddress").value.trim();
   const courier=document.getElementById("buyerCourier").value;
   const payment=document.getElementById("buyerPayment").value;
+  const voucherCode=activeVoucher?.code||"";
   if(!name||!address){alert("Mohon isi Nama Lengkap dan Alamat Pengiriman terlebih dahulu!");return;}
-  const subtotal=getCartSubtotal(); const discount=getVoucherDiscount(subtotal); const total=Math.max(0,subtotal-discount); const code=makeOrderCode();
-  saveOrderForTracking(code,total);
-  let message=`Halo NajibStore ${EMOJI.waving}\n\nSaya ingin memesan produk berikut:\n\n`;
-  cart.forEach(item=>{message+=`${EMOJI.bottle} ${item.name}\n   Jumlah: ${item.qty}\n   Subtotal: ${rupiah(item.price*item.qty)}\n\n`;});
-  message+=`${EMOJI.money} SUBTOTAL: ${rupiah(subtotal)}\n`;
-  if(discount>0) message+=`🎟️ VOUCHER ${activeVoucher.code}: -${rupiah(discount)}\n`;
-  message+=`${EMOJI.money} TOTAL: ${rupiah(total)}\n\n${EMOJI.clip} DATA PENGIRIMAN:\n${EMOJI.user} Nama: ${name}\n${EMOJI.pin} Alamat: ${address}\n${EMOJI.truck} Kurir: ${courier}\n💳 Pembayaran: ${payment}\n📦 Kode Pesanan: ${code}\n\nMohon konfirmasi pesanan dan detail pembayaran. Terima kasih! ${EMOJI.pray}`;
-  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank");
+  const checkoutButton=document.querySelector("#cart .cart-footer > .checkout");
+  if(checkoutButton?.disabled) return;
+  if(checkoutButton) checkoutButton.disabled=true;
+
+  // Siapkan tab WhatsApp sebelum menunggu API supaya tidak diblokir browser.
+  const whatsappTab=window.open("about:blank","_blank");
+  try{
+    const response=await fetch(CREATE_ORDER_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_PUBLISHABLE_KEY
+      },
+      body:JSON.stringify({
+        customer_name:name,
+        customer_address:address,
+        courier,
+        payment_method:payment,
+        voucher_code:voucherCode,
+        items:cart.map(item=>({product_id:item.id,quantity:item.qty}))
+      })
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.error||"Pesanan gagal disimpan. Coba lagi sebentar.");
+
+    // Kode pesanan dan total berasal dari database/server, bukan hitungan browser.
+    saveOrderForTracking(result.order_code,result.total_rupiah);
+    let message=`Halo NajibStore ${EMOJI.waving}\n\nSaya ingin memesan produk berikut:\n\n`;
+    result.items.forEach(item=>{
+      message+=`${EMOJI.bottle} ${item.product_name}\n   Jumlah: ${item.quantity}\n   Subtotal: ${rupiah(item.price_each_rupiah*item.quantity)}\n\n`;
+    });
+    message+=`${EMOJI.money} SUBTOTAL: ${rupiah(result.subtotal_rupiah)}\n`;
+    if(result.discount_rupiah>0) message+=`🎟️ VOUCHER ${voucherCode}: -${rupiah(result.discount_rupiah)}\n`;
+    message+=`${EMOJI.money} TOTAL: ${rupiah(result.total_rupiah)}\n\n${EMOJI.clip} DATA PENGIRIMAN:\n${EMOJI.user} Nama: ${name}\n${EMOJI.pin} Alamat: ${address}\n${EMOJI.truck} Kurir: ${courier}\n💳 Pembayaran: ${payment}\n📦 Kode Pesanan: ${result.order_code}\n🔐 Kunci cek pesanan: ${result.tracking_token}\n\nMohon konfirmasi pesanan dan detail pembayaran. Terima kasih! ${EMOJI.pray}`;
+    const whatsappUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+    if(whatsappTab) whatsappTab.location.href=whatsappUrl;
+    else window.location.href=whatsappUrl;
+  }catch(error){
+    if(whatsappTab) whatsappTab.close();
+    alert(error instanceof Error?error.message:"Pesanan gagal disimpan. Coba lagi sebentar.");
+  }finally{
+    if(checkoutButton) checkoutButton.disabled=false;
+  }
 }
 
 /* ==================================================
