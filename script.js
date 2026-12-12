@@ -5,6 +5,7 @@ const WHATSAPP_NUMBER = "6285781468348";
 const SUPABASE_URL = "https://jnlkcjezfdhfnmcyleou.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z36aTkYPs4cFMqFKHvhFHg_Ab36sQlU";
 const CREATE_ORDER_URL = `${SUPABASE_URL}/functions/v1/create-order`;
+const TRACK_ORDER_URL = `${SUPABASE_URL}/functions/v1/track-order`;
 
 /* UNICODE EMOJI CONSTANTS */
 const EMOJI = {
@@ -785,8 +786,6 @@ const voucherList = {
   ONGKIR0: {type:"fixed", value:10000, min:100000, maxDiscount:10000, label:"Potongan Rp10.000"}
 };
 let activeVoucher = null;
-let orderHistory = JSON.parse(localStorage.getItem("najib_orders")) || [];
-
 function getCartSubtotal(){ return cart.reduce((sum,item)=>sum + (item.price * item.qty), 0); }
 function getVoucherDiscount(subtotal){
   if(!activeVoucher || subtotal < activeVoucher.min) return 0;
@@ -841,21 +840,50 @@ function closeWishlistModalOutside(e){ if(e.target.id==="wishlistModal") closeWi
 function scrollToRecommendations(){ document.getElementById("recommendSection")?.scrollIntoView({behavior:"smooth"}); }
 
 /* ==================================================
-   TRACKING PESANAN LOKAL
+   TRACKING PESANAN — STATUS TERBARU DARI DATABASE
 ================================================== */
-function makeOrderCode(){ return "NS-"+Math.random().toString(36).slice(2,8).toUpperCase(); }
-function saveOrderForTracking(code,total){
-  const order={code,total,status:"Menunggu Konfirmasi",createdAt:new Date().toISOString()};
-  orderHistory.unshift(order); orderHistory=orderHistory.slice(0,10); localStorage.setItem("najib_orders",JSON.stringify(orderHistory)); return order;
+function saveOrderForTracking(code){ localStorage.setItem("najib_latest_order_code",code); }
+function openTrackingModal(){
+  document.getElementById("trackingModal").classList.add("show");
+  checkLockScroll();
+  const latestCode=localStorage.getItem("najib_latest_order_code");
+  if(latestCode) document.getElementById("trackingCodeInput").value=latestCode;
 }
-function openTrackingModal(){ document.getElementById("trackingModal").classList.add("show"); checkLockScroll(); const latest=orderHistory[0]; if(latest){document.getElementById("trackingCodeInput").value=latest.code; trackOrder();} }
-function closeTrackingModal(){ document.getElementById("trackingModal").classList.remove("show"); checkLockScroll(); }
+function closeTrackingModal(){
+  document.getElementById("trackingModal").classList.remove("show");
+  document.getElementById("trackingTokenInput").value="";
+  checkLockScroll();
+}
 function closeTrackingModalOutside(e){ if(e.target.id==="trackingModal") closeTrackingModal(); }
-function trackOrder(){
+function escapeTrackingHtml(value){
+  return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
+}
+async function trackOrder(){
   const code=(document.getElementById("trackingCodeInput").value||"").trim().toUpperCase();
-  const result=document.getElementById("trackingResult"); const order=orderHistory.find(o=>o.code===code);
-  if(!order){ result.innerHTML=`<div class="tracking-empty">❓ Kode pesanan tidak ditemukan.</div>`; return; }
-  result.innerHTML=`<div class="tracking-card"><div class="tracking-code">${order.code}</div><div class="tracking-status">🟡 ${order.status}</div><p>Total pesanan: <b>${rupiah(order.total)}</b></p><small>Dibuat: ${new Date(order.createdAt).toLocaleString('id-ID')}</small><div class="tracking-steps"><span class="done">✓ Pesanan dibuat</span><span class="current">● Menunggu konfirmasi admin</span><span>○ Diproses</span><span>○ Dikirim / selesai</span></div></div>`;
+  const token=(document.getElementById("trackingTokenInput").value||"").trim().toLowerCase();
+  const result=document.getElementById("trackingResult");
+  if(!code||!token){ result.textContent="Masukkan kode pesanan dan kunci cek dari pesan WhatsApp."; return; }
+  result.textContent="Memeriksa status terbaru…";
+  try{
+    const response=await fetch(TRACK_ORDER_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},
+      body:JSON.stringify({order_code:code,tracking_token:token})
+    });
+    const order=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(order.error||"Pesanan tidak ditemukan. Periksa kode dan kunci cek.");
+    const labels={
+      menunggu_konfirmasi:"Menunggu konfirmasi",
+      diproses:"Diproses",
+      dikirim:"Dikirim",
+      selesai:"Selesai",
+      dibatalkan:"Dibatalkan"
+    };
+    const status=labels[order.status]||"Status belum tersedia";
+    result.innerHTML=`<div class="tracking-card"><div class="tracking-code">${escapeTrackingHtml(order.order_code)}</div><div class="tracking-status">📦 ${escapeTrackingHtml(status)}</div><p>Total pesanan: <b>${rupiah(order.total_rupiah)}</b></p><small>Dibuat: ${escapeTrackingHtml(new Date(order.created_at).toLocaleString("id-ID"))}</small></div>`;
+  }catch(error){
+    result.textContent=error instanceof Error?error.message:"Gagal memeriksa pesanan. Coba lagi.";
+  }
 }
 
 /* ==================================================
@@ -895,7 +923,7 @@ async function checkout(){
     if(!response.ok) throw new Error(result.error||"Pesanan gagal disimpan. Coba lagi sebentar.");
 
     // Kode pesanan dan total berasal dari database/server, bukan hitungan browser.
-    saveOrderForTracking(result.order_code,result.total_rupiah);
+    saveOrderForTracking(result.order_code);
     let message=`Halo NajibStore ${EMOJI.waving}\n\nSaya ingin memesan produk berikut:\n\n`;
     result.items.forEach(item=>{
       message+=`${EMOJI.bottle} ${item.product_name}\n   Jumlah: ${item.quantity}\n   Subtotal: ${rupiah(item.price_each_rupiah*item.quantity)}\n\n`;

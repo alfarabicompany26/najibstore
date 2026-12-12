@@ -488,8 +488,12 @@
   <div class="modal-box feature-modal">
     <button class="modal-close" onclick="closeTrackingModal()">×</button>
     <h3>📦 Cek Status Pesanan (v.BETA)</h3>
-    <p class="modal-subtext"><h6>Masukkan kode pesanan yang muncul saat checkout.</h6></p>
-    <div class="tracking-search"><input id="trackingCodeInput" placeholder="Contoh: NS-ABC123"><button onclick="trackOrder()">Cek</button></div>
+    <p class="modal-subtext">Masukkan kode pesanan dan kunci cek dari pesan WhatsApp checkout-mu.</p>
+    <div class="tracking-search tracking-search-stack">
+      <input id="trackingCodeInput" placeholder="Kode pesanan, contoh: NS-00000001" autocomplete="off">
+      <input id="trackingTokenInput" type="password" placeholder="Kunci cek pesanan" autocomplete="off" spellcheck="false">
+      <button onclick="trackOrder()">Cek status</button>
+    </div>
     <div id="trackingResult"></div>
   </div>
 </div>
