@@ -133,8 +133,8 @@ async function loadOrders() {
           <div><p class="detail-label">Alamat</p><p class="detail-value">${escapeHtml(order.customer_address)}</p></div>
           <div><p class="detail-label">Pengiriman</p><p class="detail-value">${escapeHtml(order.courier || "—")}</p></div>
           <div><p class="detail-label">Pembayaran</p><p class="detail-value">${escapeHtml(order.payment_method || "—")}</p></div>
-          <div><p class="detail-label">Status pembayaran</p><p class="detail-value">${({ LEGACY: "Riwayat lama", UNPAID: "Belum dibayar", WAITING_VERIFICATION: "Menunggu verifikasi", PAID: "Lunas" })[order.payment_status] || "—"}</p>
-          ${order.payment_status === "WAITING_VERIFICATION" ? `<button type="button" class="payment-admin-confirm" data-confirm-payment="${escapeHtml(order.id)}">Konfirmasi sudah lunas</button>` : ""}</div>
+          <div><p class="detail-label">Status pembayaran</p><p class="detail-value">${({ LEGACY: "Riwayat lama", UNPAID: "Belum dikonfirmasi", WAITING_VERIFICATION: "Menunggu verifikasi", PAID: "Lunas" })[order.payment_status] || "—"}</p>
+          ${["UNPAID", "WAITING_VERIFICATION"].includes(order.payment_status) ? `<button type="button" class="payment-admin-confirm" data-confirm-payment="${escapeHtml(order.id)}">Konfirmasi sudah lunas</button>` : ""}</div>
           <div><p class="detail-label">Barang</p><ul class="items-list">${items || "<li>Rincian tidak tersedia</li>"}</ul></div>
           <div><p class="detail-label">Subtotal</p><p class="detail-value">${formatRupiah(order.subtotal_rupiah)}</p></div>
           ${discount}
@@ -399,7 +399,7 @@ ordersList.addEventListener("click", async (event) => {
   const { data, error } = await supabase.from("orders")
     .update({ payment_status: "PAID" })
     .eq("id", button.dataset.confirmPayment)
-    .eq("payment_status", "WAITING_VERIFICATION")
+    .in("payment_status", ["UNPAID", "WAITING_VERIFICATION"])
     .select("id").maybeSingle();
   if (error || !data) {
     dashboardMessage.textContent = "Pembayaran belum tersimpan. Muat ulang pesanan dan coba lagi.";

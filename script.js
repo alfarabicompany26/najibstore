@@ -1071,31 +1071,16 @@ document.getElementById("paymentDialog").addEventListener("cancel", event => {
   closePayment();
 });
 
-async function confirmPayment(){
+function confirmPayment(){
   if(!paymentSession) return;
   const session = paymentSession;
-  const button = document.getElementById("paymentConfirm");
-  if(button.disabled) return;
-  button.disabled = true;
-  const errorEl = document.getElementById("paymentError");
-  errorEl.textContent = "";
-  try{
-    const response = await fetch(TRACK_ORDER_URL, {
-      method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
-      body: JSON.stringify({ action: "payment_reported", order_code: session.order_code, tracking_token: session.tracking_token })
-    });
-    const result = await response.json().catch(() => ({}));
-    if(!response.ok) throw new Error(result.error || "Konfirmasi gagal disimpan. Coba lagi.");
-    const message = `Halo NajibStore, saya ingin mengonfirmasi pesanan.\nNomor pesanan: ${session.order_code}\nNama: ${session.name}\nTotal: ${rupiah(session.total_rupiah)}\nMetode: ${session.payment}\nAlamat: ${session.address}\nKurir: ${session.courier}\nKunci cek pesanan: ${session.tracking_token}\n${session.payment === "Cash / Offline" ? "Mohon info pengambilan." : "Saya sudah membayar. Mohon verifikasi pembayaran. Saya akan mengirim bukti pembayaran."}`;
-    cart = [];
-    updateCart();
-    paymentSession = null;
-    try { sessionStorage.removeItem("najib_pending_payment"); } catch {}
-    document.getElementById("paymentDialog").close();
-    window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-  } catch(error){
-    errorEl.textContent = error instanceof Error ? error.message : "Konfirmasi gagal disimpan.";
-  } finally { button.disabled = false; }
+  const message = `Halo NajibStore, saya ingin mengonfirmasi pesanan.\nNomor pesanan: ${session.order_code}\nNama: ${session.name}\nTotal: ${rupiah(session.total_rupiah)}\nMetode: ${session.payment}\nAlamat: ${session.address}\nKurir: ${session.courier}\nKunci cek pesanan: ${session.tracking_token}\n${session.payment === "Cash / Offline" ? "Mohon info pengambilan." : "Saya sudah membayar. Mohon verifikasi pembayaran. Saya akan mengirim bukti pembayaran."}`;
+  cart = [];
+  updateCart();
+  paymentSession = null;
+  try { sessionStorage.removeItem("najib_pending_payment"); } catch {}
+  document.getElementById("paymentDialog").close();
+  window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
 }
 
 
