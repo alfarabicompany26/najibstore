@@ -920,6 +920,7 @@ async function trackOrder(){
     const labels={
       menunggu_konfirmasi:"Menunggu konfirmasi",
       diproses:"Diproses",
+      siap_dikirim:"Siap dikirim",
       dikirim:"Dikirim",
       selesai:"Selesai",
       dibatalkan:"Dibatalkan"
@@ -928,6 +929,7 @@ async function trackOrder(){
     const flow=[
       {key:"menunggu_konfirmasi",title:"Pesanan diterima",detail:"Pesananmu sudah masuk dan menunggu konfirmasi."},
       {key:"diproses",title:"Sedang diproses",detail:"Admin sedang menyiapkan pesananmu."},
+      {key:"siap_dikirim",title:"Siap dikirim",detail:"Pesanan sudah siap untuk dikirim."},
       {key:"dikirim",title:"Dalam pengiriman",detail:"Pesanan sudah diserahkan untuk dikirim."},
       {key:"selesai",title:"Pesanan selesai",detail:"Pesanan telah selesai."}
     ];

@@ -8,10 +8,21 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const STATUS_OPTIONS = [
   ["menunggu_konfirmasi", "Menunggu konfirmasi"],
   ["diproses", "Diproses"],
+  ["siap_dikirim", "Siap dikirim"],
   ["dikirim", "Dikirim"],
   ["selesai", "Selesai"],
   ["dibatalkan", "Dibatalkan"],
 ];
+
+const PAYMENT_LABELS = {
+  LEGACY: "Riwayat lama", UNPAID: "Belum dibayar", WAITING_VERIFICATION: "Belum dikonfirmasi",
+  PAID: "Lunas", FAILED: "Gagal", EXPIRED: "Kedaluwarsa",
+};
+
+function statusLabel(value, type = "order") {
+  return type === "payment" ? (PAYMENT_LABELS[value] || value || "—")
+    : (STATUS_OPTIONS.find(([key]) => key === value)?.[1] || value || "—");
+}
 
 const loginPanel = document.getElementById("loginPanel");
 const loginForm = document.getElementById("loginForm");
@@ -89,7 +100,7 @@ async function loadOrders() {
 
   const { data, error } = await supabase
     .from("orders")
-    .select("id, order_code, customer_name, customer_address, courier, payment_method, payment_status, status, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)")
+    .select("id, order_code, customer_name, customer_address, courier, payment_method, payment_status, status, status_history, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -114,6 +125,11 @@ async function loadOrders() {
     const discount = Number(order.discount_rupiah) > 0
       ? `<div><p class="detail-label">Diskon${order.voucher_code ? ` (${escapeHtml(order.voucher_code)})` : ""}</p><p class="detail-value">-${formatRupiah(order.discount_rupiah)}</p></div>`
       : "";
+    const paymentOptions = ["UNPAID", "PAID", "FAILED", "EXPIRED"].map((value) =>
+      `<option value="${value}" ${order.payment_status === value ? "selected" : ""}>${PAYMENT_LABELS[value]}</option>`
+    ).join("");
+    const history = Array.isArray(order.status_history) ? [...order.status_history].reverse() : [];
+    const historyItems = history.map((entry) => `<li>${escapeHtml(formatDate(entry.at))} · ${entry.type === "payment" ? "Pembayaran" : "Pesanan"}: ${escapeHtml(statusLabel(entry.from, entry.type))} → ${escapeHtml(statusLabel(entry.to, entry.type))}</li>`).join("");
 
     return `
       <article class="order-card">
@@ -133,13 +149,18 @@ async function loadOrders() {
           <div><p class="detail-label">Alamat</p><p class="detail-value">${escapeHtml(order.customer_address)}</p></div>
           <div><p class="detail-label">Pengiriman</p><p class="detail-value">${escapeHtml(order.courier || "—")}</p></div>
           <div><p class="detail-label">Pembayaran</p><p class="detail-value">${escapeHtml(order.payment_method || "—")}</p></div>
-          <div><p class="detail-label">Status pembayaran</p><p class="detail-value">${({ LEGACY: "Riwayat lama", UNPAID: "Belum dikonfirmasi", WAITING_VERIFICATION: "Menunggu verifikasi", PAID: "Lunas" })[order.payment_status] || "—"}</p>
-          ${["UNPAID", "WAITING_VERIFICATION"].includes(order.payment_status) ? `<button type="button" class="payment-admin-confirm" data-confirm-payment="${escapeHtml(order.id)}">Konfirmasi sudah lunas</button>` : ""}</div>
+          <div><p class="detail-label">Status pembayaran</p><p class="detail-value">${escapeHtml(statusLabel(order.payment_status, "payment"))}</p>
+          <form class="status-form payment-status-form" data-payment-form="${escapeHtml(order.id)}" data-current="${escapeHtml(order.payment_status)}">
+            <label class="sr-only" for="payment-${escapeHtml(order.id)}">Status pembayaran</label>
+            <select id="payment-${escapeHtml(order.id)}" name="payment_status">${!["UNPAID", "PAID", "FAILED", "EXPIRED"].includes(order.payment_status) ? `<option value="" selected>Pilih status</option>` : ""}${paymentOptions}</select>
+            <button type="submit">Simpan</button>
+          </form></div>
           <div><p class="detail-label">Barang</p><ul class="items-list">${items || "<li>Rincian tidak tersedia</li>"}</ul></div>
           <div><p class="detail-label">Subtotal</p><p class="detail-value">${formatRupiah(order.subtotal_rupiah)}</p></div>
           ${discount}
           <div><p class="detail-label">Total</p><p class="detail-value total">${formatRupiah(order.total_rupiah)}</p></div>
         </div>
+        <details class="order-history"><summary>Riwayat status</summary>${historyItems ? `<ul>${historyItems}</ul>` : "<p>Belum ada perubahan yang tercatat.</p>"}</details>
       </article>`;
   }).join("");
 }
@@ -391,44 +412,53 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   loginMessage.textContent = "Kamu sudah keluar.";
 });
 
-ordersList.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-confirm-payment]");
-  if (!button || !window.confirm("Sudah cocok dengan transaksi di aplikasi merchant? Tandai pesanan ini lunas?")) return;
-  button.disabled = true;
-  dashboardMessage.textContent = "Menyimpan pembayaran…";
-  const { data, error } = await supabase.from("orders")
-    .update({ payment_status: "PAID" })
-    .eq("id", button.dataset.confirmPayment)
-    .in("payment_status", ["UNPAID", "WAITING_VERIFICATION"])
-    .select("id").maybeSingle();
-  if (error || !data) {
-    dashboardMessage.textContent = "Pembayaran belum tersimpan. Muat ulang pesanan dan coba lagi.";
-    button.disabled = false;
+ordersList.addEventListener("submit", async (event) => {
+  const paymentForm = event.target.closest("form[data-payment-form]");
+  if (paymentForm) {
+    event.preventDefault();
+    const paymentStatus = new FormData(paymentForm).get("payment_status");
+    if (!["UNPAID", "PAID", "FAILED", "EXPIRED"].includes(paymentStatus) || paymentStatus === paymentForm.dataset.current) return;
+    const message = paymentStatus === "PAID"
+      ? "Pastikan pembayaran sudah masuk di aplikasi merchant. Tandai lunas?"
+      : `Simpan status pembayaran ${PAYMENT_LABELS[paymentStatus]}?`;
+    if (!window.confirm(message)) return;
+    const button = paymentForm.querySelector("button");
+    button.disabled = true;
+    dashboardMessage.textContent = "Menyimpan pembayaran…";
+    try {
+      const { data, error } = await supabase.from("orders").update({ payment_status: paymentStatus })
+        .eq("id", paymentForm.dataset.paymentForm).select("id").maybeSingle();
+      if (error || !data) throw new Error("Status pembayaran belum tersimpan.");
+      await loadOrders();
+      dashboardMessage.textContent = "Status pembayaran berhasil diperbarui.";
+    } catch (error) {
+      dashboardMessage.textContent = error.message || "Status pembayaran gagal disimpan.";
+    } finally {
+      button.disabled = false;
+    }
     return;
   }
-  await loadOrders();
-});
-
-ordersList.addEventListener("submit", async (event) => {
   const form = event.target.closest("form[data-status-form]");
   if (!form) return;
   event.preventDefault();
   const button = form.querySelector("button");
   const status = new FormData(form).get("status");
   if (!STATUS_OPTIONS.some(([value]) => value === status)) return;
+  if (!window.confirm(`Simpan status pesanan ${statusLabel(status)}?`)) return;
 
   button.disabled = true;
   dashboardMessage.textContent = "Menyimpan status…";
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("orders")
     .update({ status })
-    .eq("id", form.dataset.statusForm);
+    .eq("id", form.dataset.statusForm).select("id").maybeSingle();
 
-  if (error) {
-    dashboardMessage.textContent = `Status gagal disimpan: ${error.message}`;
+  if (error || !data) {
+    dashboardMessage.textContent = "Status pesanan gagal disimpan. Muat ulang dan coba lagi.";
   } else {
     dashboardMessage.textContent = "Status pesanan berhasil diperbarui.";
     await loadOrders();
+    dashboardMessage.textContent = "Status pesanan berhasil diperbarui.";
   }
   button.disabled = false;
 });

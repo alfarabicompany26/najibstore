@@ -132,3 +132,9 @@ button:disabled { cursor: wait; opacity: .65; }
 }
 .payment-admin-confirm { border: 0; border-radius: 8px; padding: 9px 12px; background: #167344; color: #fff; font-weight: 700; cursor: pointer; }
 .payment-admin-confirm:disabled { opacity: .65; }
+.payment-status-form { margin-top: 8px; }
+.payment-status-form select { min-width: 0; }
+.order-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid #edf0ea; color: #687266; font-size: .88rem; }
+.order-history summary { cursor: pointer; font-weight: 700; }
+.order-history ul { padding-left: 20px; }
+.order-history p { margin: 8px 0 0; }
