@@ -54,7 +54,7 @@ Deno.serve(async (request) => {
   const trackingTokenHash = await hashToken(trackingToken);
   const { data: order, error } = await supabase
     .from("orders")
-    .select("order_code, status, total_rupiah, created_at")
+    .select("order_code, status, payment_status, total_rupiah, created_at")
     .eq("order_code", orderCode)
     .eq("tracking_token_hash", trackingTokenHash)
     .maybeSingle();
@@ -64,6 +64,23 @@ Deno.serve(async (request) => {
     return jsonResponse(500, { error: "Status pesanan belum bisa diperiksa. Coba lagi nanti." });
   }
   if (!order) return jsonResponse(404, { error: "Pesanan tidak ditemukan. Periksa kode dan kunci cek." });
+
+  if (payload.action === "payment_reported") {
+    if (order.payment_status === "WAITING_VERIFICATION") {
+      return jsonResponse(200, { order_code: order.order_code, payment_status: "WAITING_VERIFICATION" });
+    }
+    const { data: updated, error: paymentError } = await supabase
+      .from("orders")
+      .update({ payment_status: "WAITING_VERIFICATION" })
+      .eq("order_code", orderCode)
+      .eq("tracking_token_hash", trackingTokenHash)
+      .eq("payment_status", "UNPAID")
+      .select("order_code")
+      .maybeSingle();
+    if (paymentError) return jsonResponse(500, { error: "Laporan pembayaran gagal disimpan. Coba lagi." });
+    if (!updated) return jsonResponse(409, { error: "Status pembayaran sudah berubah. Hubungi admin jika perlu bantuan." });
+    return jsonResponse(200, { order_code: updated.order_code, payment_status: "WAITING_VERIFICATION" });
+  }
 
   return jsonResponse(200, {
     order_code: order.order_code,

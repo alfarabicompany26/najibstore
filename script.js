@@ -711,40 +711,6 @@ function showToastText(msg){
 /* ==================================================
    CHECKOUT AUTOMATIC FORM TO WHATSAPP (UNICODE EMOJI)
 ================================================== */
-function checkout(){
-  if(cart.length === 0){
-    alert("Keranjang masih kosong!");
-    return;
-  }
-
-  const name = document.getElementById("buyerName").value.trim();
-  const address = document.getElementById("buyerAddress").value.trim();
-  const courier = document.getElementById("buyerCourier").value;
-
-  if(!name || !address){
-    alert("Mohon isi Nama Lengkap dan Alamat Pengiriman terlebih dahulu!");
-    return;
-  }
-
-  let message = `Halo NajibStore ${EMOJI.waving}\n\nSaya ingin memesan produk berikut:\n\n`;
-  let total = 0;
-
-  cart.forEach(item => {
-    const subtotal = item.price * item.qty;
-    total += subtotal;
-    message += `${EMOJI.bottle} ${item.name}\n   Jumlah: ${item.qty}\n   Subtotal: ${rupiah(subtotal)}\n\n`;
-  });
-
-  message += `${EMOJI.money} TOTAL: ${rupiah(total)}\n\n`;
-  message += `${EMOJI.clip} DATA PENGIRIMAN:\n`;
-  message += `${EMOJI.user} Nama: ${name}\n`;
-  message += `${EMOJI.pin} Alamat: ${address}\n`;
-  message += `${EMOJI.truck} Pilihan Kurir: ${courier}\n\n`;
-  message += `Mohon info total ongkir dan nomor rekening pembayarannya. Terima kasih! ${EMOJI.pray}`;
-
-  const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-  window.open(url, "_blank");
-}
 
 
 /* ==================================================
@@ -994,58 +960,6 @@ async function trackOrder(){
 /* ==================================================
    CHECKOUT OVERRIDE — VOUCHER + PAYMENT + TRACKING
 ================================================== */
-async function checkout(){
-  if(cart.length===0){alert("Keranjang masih kosong!");return;}
-  const name=document.getElementById("buyerName").value.trim();
-  const address=document.getElementById("buyerAddress").value.trim();
-  const courier=document.getElementById("buyerCourier").value;
-  const payment=document.getElementById("buyerPayment").value;
-  const voucherCode=activeVoucher?.code||"";
-  if(!name||!address){alert("Mohon isi Nama Lengkap dan Alamat Pengiriman terlebih dahulu!");return;}
-  const checkoutButton=document.querySelector("#cart .cart-footer > .checkout");
-  if(checkoutButton?.disabled) return;
-  if(checkoutButton) checkoutButton.disabled=true;
-
-  // Siapkan tab WhatsApp sebelum menunggu API supaya tidak diblokir browser.
-  const whatsappTab=window.open("about:blank","_blank");
-  try{
-    const response=await fetch(CREATE_ORDER_URL,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":SUPABASE_PUBLISHABLE_KEY
-      },
-      body:JSON.stringify({
-        customer_name:name,
-        customer_address:address,
-        courier,
-        payment_method:payment,
-        voucher_code:voucherCode,
-        items:cart.map(item=>({product_id:item.id,quantity:item.qty}))
-      })
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error||"Pesanan gagal disimpan. Coba lagi sebentar.");
-
-    // Kode pesanan dan total berasal dari database/server, bukan hitungan browser.
-    saveOrderForTracking(result.order_code);
-    let message=`Halo NajibStore ${EMOJI.waving}\n\nSaya ingin memesan produk berikut:\n\n`;
-    result.items.forEach(item=>{
-      message+=`${EMOJI.bottle} ${item.product_name}\n   Jumlah: ${item.quantity}\n   Subtotal: ${rupiah(item.price_each_rupiah*item.quantity)}\n\n`;
-    });
-    message+=`${EMOJI.money} SUBTOTAL: ${rupiah(result.subtotal_rupiah)}\n`;
-    if(result.discount_rupiah>0) message+=`🎟️ VOUCHER ${voucherCode}: -${rupiah(result.discount_rupiah)}\n`;
-    message+=`${EMOJI.money} TOTAL: ${rupiah(result.total_rupiah)}\n\n${EMOJI.clip} DATA PENGIRIMAN:\n${EMOJI.user} Nama: ${name}\n${EMOJI.pin} Alamat: ${address}\n${EMOJI.truck} Kurir: ${courier}\n💳 Pembayaran: ${payment}\n📦 Kode Pesanan: ${result.order_code}\n🔐 Kunci cek pesanan: ${result.tracking_token}\n\nMohon konfirmasi pesanan dan detail pembayaran. Terima kasih! ${EMOJI.pray}`;
-    const whatsappUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
-    if(whatsappTab) whatsappTab.location.href=whatsappUrl;
-    else window.location.href=whatsappUrl;
-  }catch(error){
-    if(whatsappTab) whatsappTab.close();
-    alert(error instanceof Error?error.message:"Pesanan gagal disimpan. Coba lagi sebentar.");
-  }finally{
-    if(checkoutButton) checkoutButton.disabled=false;
-  }
-}
 
 /* ==================================================
    UPDATE CART — TAMPILKAN DISKON VOUCHER
@@ -1069,6 +983,120 @@ function updatePaymentInfo(){}
 
 /* init smart features */
 setTimeout(()=>{renderRecommendations();renderWishlistModal();},0);
+
+/* Pembayaran di dalam toko */
+let paymentSession = null;
+
+async function checkout(){
+  if(!cart.length){ alert("Keranjang masih kosong!"); return; }
+  const name = document.getElementById("buyerName").value.trim();
+  const address = document.getElementById("buyerAddress").value.trim();
+  const courier = document.getElementById("buyerCourier").value;
+  const payment = document.getElementById("buyerPayment").value;
+  if(!name || !address){ alert("Mohon isi Nama Lengkap dan Alamat Pengiriman terlebih dahulu!"); return; }
+  const button = document.querySelector("#cart .cart-footer > .checkout");
+  if(button.disabled) return;
+  button.disabled = true;
+  button.textContent = "Menyiapkan pembayaran…";
+  try{
+    const response = await fetch(CREATE_ORDER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ customer_name: name, customer_address: address, courier,
+        payment_method: payment, voucher_code: activeVoucher?.code || "",
+        items: cart.map(item => ({ product_id: item.id, quantity: item.qty })) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if(!response.ok) throw new Error(result.error || "Pesanan gagal disimpan. Coba lagi.");
+    paymentSession = { ...result, name, address, courier, payment };
+    saveOrderForTracking(result.order_code);
+    try { sessionStorage.setItem("najib_pending_payment", JSON.stringify(paymentSession)); } catch {}
+    closeCart();
+    showPaymentSession(paymentSession);
+  } catch(error){
+    alert(error instanceof Error ? error.message : "Pesanan gagal disimpan. Coba lagi.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Lanjutkan Pembayaran";
+  }
+}
+
+function showPaymentSession(session){
+    const { order_code, total_rupiah, name, payment } = session;
+    const result = { order_code, total_rupiah };
+    document.getElementById("paymentOrderCode").textContent = result.order_code;
+    document.getElementById("paymentMethod").textContent = payment;
+    document.getElementById("paymentTotal").textContent = rupiah(result.total_rupiah);
+    const isQris = ["QRIS", "DANA", "OVO", "ShopeePay"].includes(payment);
+    document.getElementById("paymentQris").hidden = !isQris;
+    document.getElementById("paymentQrisDownload").hidden = !isQris;
+    const instructions = document.getElementById("paymentInstructions");
+    instructions.replaceChildren();
+    if(isQris){
+      instructions.textContent = "Buka aplikasi pembayaranmu, pindai QRIS NajibStore, lalu masukkan total di atas. Periksa nama merchant dan nominal sebelum membayar. Simpan bukti pembayaran untuk dikirim ke admin.";
+    } else if(payment === "Transfer Bank"){
+      instructions.textContent = "Minta nomor rekening kepada admin sebelum transfer. Setelah transfer, simpan bukti dan lanjutkan konfirmasi pembayaran.";
+      const link = document.createElement("a");
+      link.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(`Halo NajibStore, mohon info rekening untuk pesanan ${result.order_code} atas nama ${name}.`);
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Hubungi admin untuk rekening";
+      instructions.append(document.createElement("br"), link);
+    } else {
+      instructions.textContent = "Pembayaran dilakukan secara langsung saat pengambilan. Lanjutkan ke WhatsApp untuk mengatur pengambilan dengan admin.";
+    }
+    document.getElementById("paymentConfirm").textContent = payment === "Cash / Offline"
+      ? "Konfirmasi Pesanan & Lanjut WhatsApp" : "Saya Sudah Membayar & Lanjut WhatsApp";
+    document.getElementById("paymentError").textContent = "";
+    document.getElementById("paymentDialog").showModal();
+}
+
+function closePayment(){
+  document.getElementById("paymentDialog").close();
+  paymentSession = null;
+  try { sessionStorage.removeItem("najib_pending_payment"); } catch {}
+  openCart();
+}
+
+try {
+  const savedPayment = sessionStorage.getItem("najib_pending_payment");
+  if(savedPayment){
+    paymentSession = JSON.parse(savedPayment);
+    showPaymentSession(paymentSession);
+  }
+} catch { /* Penyimpanan sesi mungkin tidak tersedia. */ }
+
+document.getElementById("paymentDialog").addEventListener("cancel", event => {
+  event.preventDefault();
+  closePayment();
+});
+
+async function confirmPayment(){
+  if(!paymentSession) return;
+  const session = paymentSession;
+  const button = document.getElementById("paymentConfirm");
+  if(button.disabled) return;
+  button.disabled = true;
+  const errorEl = document.getElementById("paymentError");
+  errorEl.textContent = "";
+  try{
+    const response = await fetch(TRACK_ORDER_URL, {
+      method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ action: "payment_reported", order_code: session.order_code, tracking_token: session.tracking_token })
+    });
+    const result = await response.json().catch(() => ({}));
+    if(!response.ok) throw new Error(result.error || "Konfirmasi gagal disimpan. Coba lagi.");
+    const message = `Halo NajibStore, saya ingin mengonfirmasi pesanan.\nNomor pesanan: ${session.order_code}\nNama: ${session.name}\nTotal: ${rupiah(session.total_rupiah)}\nMetode: ${session.payment}\nAlamat: ${session.address}\nKurir: ${session.courier}\nKunci cek pesanan: ${session.tracking_token}\n${session.payment === "Cash / Offline" ? "Mohon info pengambilan." : "Saya sudah membayar. Mohon verifikasi pembayaran. Saya akan mengirim bukti pembayaran."}`;
+    cart = [];
+    updateCart();
+    paymentSession = null;
+    try { sessionStorage.removeItem("najib_pending_payment"); } catch {}
+    document.getElementById("paymentDialog").close();
+    window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+  } catch(error){
+    errorEl.textContent = error instanceof Error ? error.message : "Konfirmasi gagal disimpan.";
+  } finally { button.disabled = false; }
+}
 
 
 /* ==================================================

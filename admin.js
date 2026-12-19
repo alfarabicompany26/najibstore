@@ -89,7 +89,7 @@ async function loadOrders() {
 
   const { data, error } = await supabase
     .from("orders")
-    .select("id, order_code, customer_name, customer_address, courier, payment_method, status, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)")
+    .select("id, order_code, customer_name, customer_address, courier, payment_method, payment_status, status, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -133,6 +133,8 @@ async function loadOrders() {
           <div><p class="detail-label">Alamat</p><p class="detail-value">${escapeHtml(order.customer_address)}</p></div>
           <div><p class="detail-label">Pengiriman</p><p class="detail-value">${escapeHtml(order.courier || "—")}</p></div>
           <div><p class="detail-label">Pembayaran</p><p class="detail-value">${escapeHtml(order.payment_method || "—")}</p></div>
+          <div><p class="detail-label">Status pembayaran</p><p class="detail-value">${({ LEGACY: "Riwayat lama", UNPAID: "Belum dibayar", WAITING_VERIFICATION: "Menunggu verifikasi", PAID: "Lunas" })[order.payment_status] || "—"}</p>
+          ${order.payment_status === "WAITING_VERIFICATION" ? `<button type="button" class="payment-admin-confirm" data-confirm-payment="${escapeHtml(order.id)}">Konfirmasi sudah lunas</button>` : ""}</div>
           <div><p class="detail-label">Barang</p><ul class="items-list">${items || "<li>Rincian tidak tersedia</li>"}</ul></div>
           <div><p class="detail-label">Subtotal</p><p class="detail-value">${formatRupiah(order.subtotal_rupiah)}</p></div>
           ${discount}
@@ -387,6 +389,24 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   loginPanel.hidden = false;
   loginForm.reset();
   loginMessage.textContent = "Kamu sudah keluar.";
+});
+
+ordersList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-confirm-payment]");
+  if (!button || !window.confirm("Sudah cocok dengan transaksi di aplikasi merchant? Tandai pesanan ini lunas?")) return;
+  button.disabled = true;
+  dashboardMessage.textContent = "Menyimpan pembayaran…";
+  const { data, error } = await supabase.from("orders")
+    .update({ payment_status: "PAID" })
+    .eq("id", button.dataset.confirmPayment)
+    .eq("payment_status", "WAITING_VERIFICATION")
+    .select("id").maybeSingle();
+  if (error || !data) {
+    dashboardMessage.textContent = "Pembayaran belum tersimpan. Muat ulang pesanan dan coba lagi.";
+    button.disabled = false;
+    return;
+  }
+  await loadOrders();
 });
 
 ordersList.addEventListener("submit", async (event) => {

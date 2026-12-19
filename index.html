@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261219-payment">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -375,7 +375,7 @@
     </div>
 
     <button class="checkout" onclick="checkout()">
-      💬 Checkout via WhatsApp
+      Lanjutkan Pembayaran
     </button>
   </div>
 </aside>
@@ -453,7 +453,7 @@
         <li>Pilih barang favoritmu, klik <b>+ Tambah ke Keranjang</b>.</li>
         <li>Buka keranjang 🛒 di pojok kanan atas.</li>
         <li>Isi <b>Nama</b>, <b>Alamat Lengkap</b>, dan pilih <b>Kurir</b>.</li>
-        <li>Klik tombol <b>Checkout via WhatsApp</b>.</li>
+        <li>Klik tombol <b>Lanjutkan Pembayaran</b> dan ikuti instruksi pembayaran.</li>
         <li>Kirim pesan otomatis yang sudah terformat ke Admin.</li>
       </ol>
       <hr>
@@ -543,7 +543,26 @@
   Produk ditambahkan ke keranjang ✓
 </div>
 
+<dialog id="paymentDialog" class="payment-dialog" aria-labelledby="paymentTitle">
+  <div class="payment-head">
+    <div><p class="payment-eyebrow">NAJIBSTORE</p><h2 id="paymentTitle">Pembayaran pesanan</h2></div>
+    <button type="button" class="payment-close" onclick="closePayment()" aria-label="Tutup pembayaran">×</button>
+  </div>
+  <div class="payment-summary">
+    <div><span>Nomor pesanan</span><strong id="paymentOrderCode"></strong></div>
+    <div><span>Merchant</span><strong>NajibStore</strong></div>
+    <div><span>Metode</span><strong id="paymentMethod"></strong></div>
+    <div class="payment-total"><span>Total pembayaran</span><strong id="paymentTotal"></strong></div>
+  </div>
+  <img id="paymentQris" class="payment-qris" src="qris-najibstore.jpeg" alt="QRIS statis NajibStore" hidden>
+  <a id="paymentQrisDownload" class="payment-download" href="qris-najibstore.jpeg" download="QRIS-NajibStore.jpeg" hidden>Simpan gambar QRIS</a>
+  <p id="paymentInstructions" class="payment-instructions"></p>
+  <p id="paymentError" class="payment-error" role="alert"></p>
+  <button type="button" id="paymentConfirm" class="payment-confirm" onclick="confirmPayment()">Saya Sudah Membayar &amp; Lanjut WhatsApp</button>
+  <button type="button" class="payment-back" onclick="closePayment()">Kembali ke keranjang</button>
+</dialog>
+
 <!-- Panggil File JavaScript Terpisah -->
-<script src="script.js?v=20261003-wishlist-nav-fix"></script>
+<script src="script.js?v=20261219-payment"></script>
 </body>
 </html>
