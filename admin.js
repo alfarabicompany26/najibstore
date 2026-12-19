@@ -36,6 +36,32 @@ const productForm = document.getElementById("productForm");
 const catalogMessage = document.getElementById("catalogMessage");
 let productCache = [];
 let productPreviewUrl = null;
+const ORDER_PAGE_SIZE = 20;
+let orderFilter = "all";
+let orderPage = 0;
+let orderRequest = 0;
+
+function applyOrderFilters(query) {
+  if (orderFilter === "unpaid") query = query.in("payment_status", ["UNPAID", "WAITING_VERIFICATION"]).neq("status", "dibatalkan");
+  else if (orderFilter !== "all") query = query.eq("status", orderFilter);
+  const search = document.getElementById("orderSearch").value.trim().replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 80);
+  if (search) query = query.or(`order_code.ilike.%${search}%,customer_name.ilike.%${search}%`);
+  return query;
+}
+
+async function loadOrderSummary(request) {
+  const counts = await Promise.all([
+    supabase.from("orders").select("id", { count: "exact", head: true }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("payment_status", ["UNPAID", "WAITING_VERIFICATION"]).neq("status", "dibatalkan"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "diproses"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "selesai"),
+  ]);
+  if (request !== orderRequest) return;
+  ["countAll", "countUnpaid", "countProcessing", "countDone"].forEach((id, index) => {
+    const result = counts[index];
+    document.getElementById(id).textContent = result.error || result.count == null ? "—" : new Intl.NumberFormat("id-ID").format(result.count);
+  });
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -95,21 +121,32 @@ function setAdminTab(tab) {
 }
 
 async function loadOrders() {
+  const request = ++orderRequest;
   dashboardMessage.textContent = "Memuat pesanan…";
   ordersList.replaceChildren();
+  document.getElementById("orderPagination").hidden = true;
+  loadOrderSummary(request).catch(() => {});
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("orders")
-    .select("id, order_code, customer_name, customer_address, courier, payment_method, payment_status, status, status_history, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)")
-    .order("created_at", { ascending: false })
-    .limit(100);
+    .select("id, order_code, customer_name, customer_address, courier, payment_method, payment_status, status, status_history, subtotal_rupiah, discount_rupiah, voucher_code, total_rupiah, created_at, order_items(product_name, price_each_rupiah, quantity)", { count: "exact" });
+  query = applyOrderFilters(query).order("created_at", { ascending: false }).order("id", { ascending: false });
+  const { data, error, count } = await query.range(orderPage * ORDER_PAGE_SIZE, (orderPage + 1) * ORDER_PAGE_SIZE - 1);
+  if (request !== orderRequest) return;
 
   if (error) {
     dashboardMessage.textContent = `Pesanan gagal dimuat: ${error.message}`;
     return;
   }
 
-  dashboardMessage.textContent = `${data.length} pesanan terbaru ditampilkan.`;
+  const pages = Math.max(1, Math.ceil((count || 0) / ORDER_PAGE_SIZE));
+  if (orderPage >= pages) { orderPage = pages - 1; await loadOrders(); return; }
+  dashboardMessage.textContent = `${count ?? data.length} pesanan ditemukan.`;
+  const pagination = document.getElementById("orderPagination");
+  pagination.hidden = pages <= 1;
+  document.getElementById("orderPageLabel").textContent = `Halaman ${orderPage + 1} dari ${pages}`;
+  document.getElementById("previousOrders").disabled = orderPage === 0;
+  document.getElementById("nextOrders").disabled = orderPage >= pages - 1;
   if (data.length === 0) {
     ordersList.innerHTML = '<div class="empty-state">Belum ada pesanan.</div>';
     return;
@@ -133,6 +170,11 @@ async function loadOrders() {
 
     return `
       <article class="order-card">
+        <details class="order-expand">
+          <summary class="order-overview">
+            <div><p class="order-code">${escapeHtml(order.order_code)}</p><p class="order-customer">${escapeHtml(order.customer_name)} · ${escapeHtml(order.payment_method || "—")}</p><p class="order-amount">${formatRupiah(order.total_rupiah)}</p></div>
+            <span class="order-badge ${order.payment_status === "PAID" ? "is-paid" : ""}">${escapeHtml(statusLabel(order.status))} · ${escapeHtml(statusLabel(order.payment_status, "payment"))}</span>
+          </summary>
         <div class="order-top">
           <div>
             <p class="order-code">${escapeHtml(order.order_code)}</p>
@@ -161,6 +203,7 @@ async function loadOrders() {
           <div><p class="detail-label">Total</p><p class="detail-value total">${formatRupiah(order.total_rupiah)}</p></div>
         </div>
         <details class="order-history"><summary>Riwayat status</summary>${historyItems ? `<ul>${historyItems}</ul>` : "<p>Belum ada perubahan yang tercatat.</p>"}</details>
+        </details>
       </article>`;
   }).join("");
 }
@@ -372,6 +415,21 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("refreshButton").addEventListener("click", loadOrders);
+document.getElementById("orderFilters").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-filter]");
+  if (!button || button.dataset.filter === orderFilter) return;
+  orderFilter = button.dataset.filter;
+  orderPage = 0;
+  document.querySelectorAll("#orderFilters button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+  loadOrders();
+});
+let orderSearchTimer;
+document.getElementById("orderSearch").addEventListener("input", () => {
+  clearTimeout(orderSearchTimer);
+  orderSearchTimer = setTimeout(() => { orderPage = 0; loadOrders(); }, 300);
+});
+document.getElementById("previousOrders").addEventListener("click", () => { if (orderPage > 0) { orderPage--; loadOrders(); } });
+document.getElementById("nextOrders").addEventListener("click", () => { orderPage++; loadOrders(); });
 document.getElementById("ordersTab").addEventListener("click", () => setAdminTab("orders"));
 document.getElementById("catalogTab").addEventListener("click", () => setAdminTab("catalog"));
 document.getElementById("refreshProductsButton").addEventListener("click", loadProducts);

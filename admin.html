@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin NajibStore</title>
-  <link rel="stylesheet" href="admin.css?v=20261219-status3">
+  <link rel="stylesheet" href="admin.css?v=20261219-dashboard">
 </head>
 <body>
   <main class="admin-shell">
     <header class="topbar">
       <div>
-        <p class="eyebrow">NAJIBSTORE</p>
-        <h1>Manajemen Pesanan</h1>
+        <p class="eyebrow">NAJIBSTORE ADMIN</p>
+        <h1>Manajemen Pesanan <span class="dashboard-pill">Dashboard</span></h1>
       </div>
       <a class="store-link" href="./">← Kembali ke toko</a>
     </header>
@@ -47,12 +47,37 @@
       </div>
 
       <section id="ordersPanel" class="admin-panel" role="tabpanel" aria-labelledby="ordersTab">
+        <div class="order-summary" aria-label="Ringkasan pesanan">
+          <div class="summary-card"><span aria-hidden="true">▤</span><strong id="countAll">—</strong><span>Total pesanan</span></div>
+          <div class="summary-card"><span aria-hidden="true">◷</span><strong id="countUnpaid">—</strong><span>Menunggu pembayaran</span></div>
+          <div class="summary-card"><span aria-hidden="true">◇</span><strong id="countProcessing">—</strong><span>Sedang diproses</span></div>
+          <div class="summary-card"><span aria-hidden="true">✓</span><strong id="countDone">—</strong><span>Pesanan selesai</span></div>
+        </div>
+        <div class="order-navigation">
+          <h3>Navigasi pesanan</h3>
+          <div class="order-filters" id="orderFilters" aria-label="Filter status pesanan">
+            <button type="button" data-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" data-filter="menunggu_konfirmasi" aria-pressed="false">Menunggu</button>
+            <button type="button" data-filter="unpaid" aria-pressed="false">Pembayaran</button>
+            <button type="button" data-filter="diproses" aria-pressed="false">Diproses</button>
+            <button type="button" data-filter="siap_dikirim" aria-pressed="false">Siap dikirim</button>
+            <button type="button" data-filter="dikirim" aria-pressed="false">Dikirim</button>
+            <button type="button" data-filter="selesai" aria-pressed="false">Selesai</button>
+            <button type="button" data-filter="dibatalkan" aria-pressed="false">Dibatalkan</button>
+          </div>
+          <input id="orderSearch" type="search" placeholder="Cari nomor pesanan atau nama pelanggan" aria-label="Cari pesanan">
+        </div>
         <div class="panel-heading">
           <div><h3>Pesanan terbaru</h3><p class="muted">Pantau pesanan dan ubah statusnya.</p></div>
           <button class="secondary-button" id="refreshButton" type="button">Muat ulang</button>
         </div>
         <p class="notice" id="dashboardMessage" role="status" aria-live="polite"></p>
         <div class="orders-list" id="ordersList" aria-live="polite"></div>
+        <div class="order-pagination" id="orderPagination" hidden>
+          <button class="secondary-button" id="previousOrders" type="button">Sebelumnya</button>
+          <span id="orderPageLabel"></span>
+          <button class="secondary-button" id="nextOrders" type="button">Berikutnya</button>
+        </div>
       </section>
 
       <section id="catalogPanel" class="admin-panel" role="tabpanel" aria-labelledby="catalogTab" hidden>
@@ -94,6 +119,6 @@
     </section>
   </main>
 
-  <script type="module" src="admin.js?v=20261219-status3"></script>
+  <script type="module" src="admin.js?v=20261219-dashboard"></script>
 </body>
 </html>

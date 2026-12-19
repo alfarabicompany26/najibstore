@@ -138,3 +138,36 @@ button:disabled { cursor: wait; opacity: .65; }
 .order-history summary { cursor: pointer; font-weight: 700; }
 .order-history ul { padding-left: 20px; }
 .order-history p { margin: 8px 0 0; }
+
+/* Ringkasan dan navigasi pesanan */
+.dashboard-pill { display: inline-block; vertical-align: middle; padding: 5px 10px; border-radius: 999px; background: #d4eddd; color: #20643b; font-size: .72rem; font-weight: 700; }
+.order-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.summary-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 20px; border-radius: 16px; background: #e9ece8; color: #576056; }
+.summary-card > span:first-child { font-size: 1.4rem; line-height: 1; }
+.summary-card strong { color: #202820; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.15; overflow-wrap: anywhere; }
+.summary-card:last-child > span:first-child { color: #287447; }
+.order-navigation { padding: 20px 0; border-block: 1px solid #dce3d8; }
+.order-navigation h3 { margin: 0 0 12px; }
+.order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.order-filters button { min-height: 38px; padding: 7px 13px; border-radius: 999px; background: #e5e8e3; color: #384137; font-weight: 650; }
+.order-filters button[aria-pressed="true"] { background: #d4eddd; color: #20643b; }
+.order-navigation input { max-width: 480px; }
+.order-expand > summary { cursor: pointer; list-style: none; }
+.order-expand > summary::-webkit-details-marker { display: none; }
+.order-overview { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.order-overview::after { content: '⌄'; color: #687266; }
+.order-expand[open] > .order-overview::after { content: '⌃'; }
+.order-overview > div { flex: 1; min-width: 0; }
+.order-customer { margin: 0 0 8px; color: #687266; overflow-wrap: anywhere; }
+.order-amount { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.order-badge { padding: 6px 10px; border-radius: 999px; background: #fff0df; color: #865016; font-size: .78rem; font-weight: 700; }
+.order-badge.is-paid { background: #d4eddd; color: #20643b; }
+.order-expand[open] > .order-overview { padding-bottom: 14px; }
+.order-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.order-pagination[hidden] { display: none; }
+@media (max-width: 700px) {
+  .order-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .summary-card { padding: 14px; }
+  .order-overview { flex-wrap: wrap; }
+  .order-badge { max-width: 100%; }
+}
