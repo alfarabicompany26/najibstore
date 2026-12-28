@@ -43,7 +43,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"32%",
     badge:"terlaris",
-    image: "ameraloud.jpg",
+    image: "assets/images/ameraloud.jpg",
     isSoldOut: false,
     desc: "Aroma khas Oud manis kayu dengan sentuhan rempah lembut. Non-alkohol, tahan 12+ jam. Cocok untuk sholat dan bepergian."
   },
@@ -57,7 +57,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"29%",
     badge:"terlaris",
-    image: "Haramainoud.jpg",
+    image: "assets/images/Haramainoud.jpg",
     isSoldOut: false,
     desc: "Aroma Oud mewah dipadu dengan wangi segar khas Arab. Kemasan 12ml tahan seharian."
   },
@@ -71,7 +71,7 @@ const fallbackProducts = [
     rating:"4.8",
     discount:"28%",
     badge:"",
-    image: "DALAL.jpg",
+    image: "assets/images/DALAL.jpg",
     isSoldOut: false,
     desc: "Wangi manis vanila berpadu dengan karamel dan jeruk segar. Sangat lembut dan tidak bikin pusing."
   },
@@ -85,7 +85,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"30%",
     badge:"baru",
-    image: "kasturikijang.jpg",
+    image: "assets/images/kasturikijang.jpg",
     isSoldOut: false,
     desc: "Minyak Kasturi Kijang murni dengan aroma tajam & berkarakter. Sangat dianjurkan untuk dipakai  beribadah."
   },
@@ -99,7 +99,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"29%",
     badge:"",
-    image: "blackoud.jpg",
+    image: "assets/images/blackoud.jpg",
     isSoldOut: false,
     desc: "Kombinasi harum rempah maskulin & kayu gaharu hitam. Memberikan kesan gagah dan elegan."
   },
@@ -113,7 +113,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"30%",
     badge:"terlaris",
-    image: "minyak.jpg",
+    image: "assets/images/minyak.jpg",
     isSoldOut: false,
     desc: "Pilihan aroma reguler variatif (bisa request via catatan WA). Harum segar dan ekonomis."
   },
@@ -127,7 +127,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"27%",
     badge:"baru",
-    image: "khamrahnoir.jpg",
+    image: "assets/images/khamrahnoir.jpg",
     isSoldOut: false,
     desc: "Aroma manis kayu manis dan vanila gelap yang hangat dan mewah."
   },
@@ -141,7 +141,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"30%",
     badge:"",
-    image: "alharamain.jpg",
+    image: "assets/images/alharamain.jpg",
     isSoldOut: true,
     desc: "Parfum Timur Tengah favorit dengan keharuman bungaan dan kayu yang tahan lama."
   },
@@ -155,7 +155,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"33%",
     badge:"",
-    image: "redrose.jpg",
+    image: "assets/images/redrose.jpg",
     isSoldOut: true,
     desc: "Aroma mawar merah segar yang murni dan menenangkan."
   },
@@ -169,7 +169,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"25%",
     badge:"baru",
-    image: "khamrahdubai.jpg",
+    image: "assets/images/khamrahdubai.jpg",
     isSoldOut: false,
     desc: "Sentuhan aroma khas sultan Dubai yang rempah manis dan mewah."
   },
@@ -183,7 +183,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"21%",
     badge:"",
-    image: "muskmadawi.jpg",
+    image: "assets/images/muskmadawi.jpg",
     isSoldOut: false,
     desc: "Perpaduan musk lembut dan buah peach segar khas parfum Madawi."
   },
@@ -197,7 +197,7 @@ const fallbackProducts = [
     rating:"4.9",
     discount:"22%",
     badge:"",
-    image: "muskmakkah.jpg",
+    image: "assets/images/muskmakkah.jpg",
     isSoldOut: true,
     desc: "Aroma khas tanah suci Makkah yang menyejukkan hati."
   },
@@ -211,7 +211,7 @@ const fallbackProducts = [
     rating:"4.8",
     discount:"25%",
     badge:"",
-    image: "hajaraswad.jpg",
+    image: "assets/images/hajaraswad.jpg",
     isSoldOut: true,
     desc: "Aroma legendaris Hajar Aswad yang kuat, tegas, dan tahan lama."
   },
@@ -225,7 +225,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "bubblegum.jpg",
+    image: "assets/images/bubblegum.jpg",
     isSoldOut: true,
     desc: "Aroma permen karet yang manis, ceria, dan disukai anak muda."
   },
@@ -239,7 +239,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "misktahara.jpg",
+    image: "assets/images/misktahara.jpg",
     isSoldOut: true,
     desc: "Misk putih kental dengan wangi lembut, bersih, dan higienis."
   },
@@ -253,7 +253,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "bakhor.jpg",
+    image: "assets/images/bakhor.jpg",
     isSoldOut: true,
     desc: "Aroma asap kayu bakhoor tradisi Arab yang khas dan khusyu."
   },
@@ -267,7 +267,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "siwak.jpg",
+    image: "assets/images/siwak.jpg",
     isSoldOut: true,
     desc: "Kayu siwak asli untuk menjaga kebersihan mulut sesuai sunnah."
   },
@@ -281,7 +281,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "kaoslp.jpg",
+    image: "assets/images/kaoslp.jpg",
     isSoldOut: true,
     desc: "Kaos band distro bahan katun combbed nyaman ukuran L."
   },
@@ -295,7 +295,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "mykonos1.jpg",
+    image: "assets/images/mykonos1.jpg",
     isSoldOut: false,
     desc: "Mykonos parfum yang sering dibilang goib, wanginya sangat segar dan tentu tahan lama,gas order sekarang! keburu Goib!"
   },
@@ -309,7 +309,7 @@ const fallbackProducts = [
     rating:"5.0",
     discount:"23%",
     badge:"",
-    image: "mykonos2.jpg",
+    image: "assets/images/mykonos2.jpg",
     isSoldOut: false,
     desc: "Mykonos parfum yang sering dibilang goib, wanginya sangat segar dan tentu tahan lama,gas order sekarang! keburu Goib!."
   }
@@ -724,6 +724,7 @@ function nextSlide() {
   slides[currentSlide].classList.remove('active');
   currentSlide = (currentSlide + 1) % slides.length;
   slides[currentSlide].classList.add('active');
+  document.querySelectorAll('.banner-dots span').forEach((dot, index) => dot.classList.toggle('active', index === currentSlide));
 }
 setInterval(nextSlide, 5000);
 
@@ -753,6 +754,7 @@ let selectedKuota=kuotaPackages.Telkomsel[0];
 let selectedGame="Mobile Legends";
 let selectedGamePackage=gameTopupPackages[selectedGame][0];
 function switchDigitalTab(tab,button){document.querySelectorAll(".digital-tab").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".digital-panel").forEach(p=>p.classList.remove("active"));button.classList.add("active");document.getElementById("digital-"+tab).classList.add("active");}
+function openDigitalService(tab){const digital=document.getElementById("digital-section");const button=document.querySelector(`.digital-tab[onclick*="'${tab}'"]`);if(button)switchDigitalTab(tab,button);digital?.scrollIntoView({behavior:"smooth",block:"start"});}
 function updateKuotaPackages(){const provider=document.getElementById("kuotaProvider").value,list=kuotaPackages[provider]||[];selectedKuota=list[0];document.getElementById("kuotaPackages").innerHTML=list.map((pkg,i)=>`<button type="button" class="package-option ${i===0?"selected":""}" onclick="selectKuota(${i})"><strong>${pkg.name}</strong><small>${rupiah(pkg.price)}</small></button>`).join("");}
 function selectKuota(index){const list=kuotaPackages[document.getElementById("kuotaProvider").value]||[];if(!list[index])return;selectedKuota=list[index];document.querySelectorAll("#kuotaPackages .package-option").forEach((el,i)=>el.classList.toggle("selected",i===index));}
 function renderGameList(){const c=document.getElementById("gameList");if(!c)return;c.innerHTML=Object.keys(gameTopupPackages).map(game=>`<button type="button" class="game-option ${game===selectedGame?"selected":""}" onclick='selectGame(${JSON.stringify(game)})'><span class="game-icon">${gameIcons[game]||"🎮"}</span><span>${game}</span></button>`).join("");}

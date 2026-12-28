@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css?v=20261219-payment">
+<link rel="stylesheet" href="style.css?v=20261228-home-redesign">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -16,22 +16,12 @@
 }
 </style>
   <!-- Cukup panggil 1 gambar yang sama -->
-<link rel="apple-touch-icon" href="Logo.jpg">
-<link rel="icon" type="image/png" href="Logo.jpg">
+<link rel="apple-touch-icon" href="assets/images/Logo.jpg">
+<link rel="icon" type="image/png" href="assets/images/Logo.jpg">
 
 </head>
 
 <body>
-
-<!-- =========================
-     PROMO & INFO BAR (3 TOMBOL)
-========================= -->
-<div class="top-promo">
-  <button class="btn-info-link" onclick="openAboutModal()">🏢 Tentang Toko</button>
-  <button class="btn-info-link" onclick="openAddressModal()">📍 Alamat Toko</button>
-  <button class="btn-info-link" onclick="openInfoModal()">ℹ️ Cara Order</button>
-</div>
-
 
 <!-- =========================
      HEADER
@@ -108,44 +98,20 @@
     </div>
 
   </div>
+  <div class="banner-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
 </section>
 
-
-<!-- =========================
-     DIGITAL SERVICE: KUOTA & GAME TOP UP
-========================= -->
-<section class="digital-section" id="digital-section">
-  <div class="digital-head">
-    <div>
-      <span class="digital-kicker">⚡ LAYANAN DIGITAL</span>
-      <h2>Kuota & Top Up Games</h2>
-      <p>Beli paket kuota dan top up game favoritmu dengan cepat.</p>
-    </div>
-    <span class="digital-badge">🕑 24 JAM ON</span>
-  </div>
-  <div class="digital-tabs">
-    <button class="digital-tab active" onclick="switchDigitalTab('kuota', this)">📱 Beli Kuota</button>
-    <button class="digital-tab" onclick="switchDigitalTab('game', this)">🎮 Top Up Game</button>
-  </div>
-  <div class="digital-panel active" id="digital-kuota">
-    <div class="digital-form-grid">
-      <label class="digital-field"><span>Provider</span><select id="kuotaProvider" onchange="updateKuotaPackages()"><option value="Telkomsel">Telkomsel</option><option value="Indosat">Indosat</option><option value="XL">XL / AXIS</option><option value="Tri">Tri (3)</option><option value="Smartfren">Smartfren</option></select></label>
-      <label class="digital-field"><span>Nomor HP</span><input id="kuotaNumber" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" maxlength="15"></label>
-    </div>
-    <div class="digital-field"><span>Pilih Paket</span><div class="package-grid" id="kuotaPackages"></div></div>
-    <button class="digital-submit" onclick="orderKuota()">💬 Pesan Kuota via WhatsApp</button>
-  </div>
-  <div class="digital-panel" id="digital-game">
-    <div class="game-grid" id="gameList"></div>
-    <div class="digital-form-grid game-form-grid">
-      <label class="digital-field"><span id="gameUserLabel">User ID / Player ID</span><input id="gameUserId" type="text" placeholder="Masukkan User ID"></label>
-      <label class="digital-field" id="gameServerField"><span>Server ID</span><input id="gameServerId" type="text" placeholder="Contoh: 1234"></label>
-    </div>
-    <div class="digital-field"><span>Pilih Nominal</span><div class="topup-grid" id="gamePackages"></div></div>
-    <button class="digital-submit" onclick="orderGameTopup()">🎮 Pesan Top Up Game via WhatsApp</button>
-  </div>
-  <div class="digital-note">🔒 Pesanan diproses admin. Harga akhir dan ketersediaan nominal dikonfirmasi melalui WhatsApp sebelum pembayaran.</div>
+<section class="home-shortcuts" aria-label="Pintasan layanan NajibStore">
+  <button class="shortcut" onclick="filterCategory('Semua', document.querySelector('.category')); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon blue">🧴</span><span>Parfum</span></button>
+  <button class="shortcut" onclick="openDigitalService('kuota')"><span class="shortcut-icon cyan">📱</span><span>Pulsa & Data</span></button>
+  <button class="shortcut" onclick="openDigitalService('game')"><span class="shortcut-icon purple">🎮</span><span>Top Up Game</span></button>
+  <button class="shortcut" onclick="document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon pink">🎟️</span><span>Voucher Promo</span></button>
+  <button class="shortcut" onclick="openTrackingModal()"><span class="shortcut-icon orange">📦</span><span>Lacak Pesanan</span></button>
+  <button class="shortcut" onclick="openInfoModal()"><span class="shortcut-icon blue">ℹ️</span><span>Cara Order</span></button>
+  <button class="shortcut" onclick="openAddressModal()"><span class="shortcut-icon green">📍</span><span>Alamat Toko</span></button>
+  <button class="shortcut" onclick="openAboutModal()"><span class="shortcut-icon purple">🏪</span><span>Tentang Toko</span></button>
 </section>
+
 
 <!-- =========================
      IKLAN PRODUK — 2 SLIDE
@@ -162,7 +128,7 @@
         <button onclick="openFeaturedProduct(19)">BELI SEKARANG →</button>
       </div>
       <button class="product-ad-photo" type="button" onclick="openFeaturedProduct(19)" aria-label="Lihat Mykonos California Club">
-        <span class="product-ad-sale">-23%</span><img src="iklan1.jpg" alt="Mykonos California Club Extrait De Parfum 50ml">
+        <span class="product-ad-sale">-23%</span><img src="assets/images/iklan1.jpg" alt="Mykonos California Club Extrait De Parfum 50ml">
       </button>
     </article>
     <article class="product-ad-slide">
@@ -175,7 +141,7 @@
         <button class="dark" onclick="openFeaturedProduct(20)">LIHAT PRODUK →</button>
       </div>
       <button class="product-ad-photo" type="button" onclick="openFeaturedProduct(20)" aria-label="Lihat Mykonos Bonfire Vanilla">
-        <span class="product-ad-sale coming">-23%</span><img src="iklan2.jpg" alt="Mykonos Bonfire Vanilla Extrait De Parfum 50ml">
+        <span class="product-ad-sale coming">-23%</span><img src="assets/images/iklan2.jpg" alt="Mykonos Bonfire Vanilla Extrait De Parfum 50ml">
       </button>
     </article>
   </div>
@@ -218,6 +184,17 @@
 
   <p id="catalogStatus" class="catalog-status" role="status" aria-live="polite">Memuat katalog terbaru…</p>
   <div class="products" id="produk"></div>
+</section>
+
+<section class="digital-section" id="digital-section">
+  <div class="digital-head"><div><span class="digital-kicker">⚡ LAYANAN DIGITAL</span><h2>Kuota & Top Up Games</h2><p>Beli paket kuota dan top up game favoritmu dengan cepat.</p></div><span class="digital-badge">🕑 24 JAM ON</span></div>
+  <div class="digital-tabs"><button class="digital-tab active" onclick="switchDigitalTab('kuota', this)">📱 Beli Kuota</button><button class="digital-tab" onclick="switchDigitalTab('game', this)">🎮 Top Up Game</button></div>
+  <div class="digital-panel active" id="digital-kuota">
+    <div class="digital-form-grid"><label class="digital-field"><span>Provider</span><select id="kuotaProvider" onchange="updateKuotaPackages()"><option value="Telkomsel">Telkomsel</option><option value="Indosat">Indosat</option><option value="XL">XL / AXIS</option><option value="Tri">Tri (3)</option><option value="Smartfren">Smartfren</option></select></label><label class="digital-field"><span>Nomor HP</span><input id="kuotaNumber" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" maxlength="15"></label></div>
+    <div class="digital-field"><span>Pilih Paket</span><div class="package-grid" id="kuotaPackages"></div></div><button class="digital-submit" onclick="orderKuota()">💬 Pesan Kuota via WhatsApp</button>
+  </div>
+  <div class="digital-panel" id="digital-game"><div class="game-grid" id="gameList"></div><div class="digital-form-grid game-form-grid"><label class="digital-field"><span id="gameUserLabel">User ID / Player ID</span><input id="gameUserId" type="text" placeholder="Masukkan User ID"></label><label class="digital-field" id="gameServerField"><span>Server ID</span><input id="gameServerId" type="text" placeholder="Contoh: 1234"></label></div><div class="digital-field"><span>Pilih Nominal</span><div class="topup-grid" id="gamePackages"></div></div><button class="digital-submit" onclick="orderGameTopup()">🎮 Pesan Top Up Game via WhatsApp</button></div>
+  <div class="digital-note">🔒 Pesanan diproses admin. Harga akhir dan ketersediaan nominal dikonfirmasi melalui WhatsApp sebelum pembayaran.</div>
 </section>
 
 
@@ -264,7 +241,7 @@
       </div>
       <div class="review-stars">★★★★</div>
       <div class="review-text">"Wanginya mantap banget ngab, tahan seharian dipake sholat. Pengiriman via WA juga responsif!"</div>
-      <img src="ulasan2.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
+      <img src="assets/images/ulasan2.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
       <br>
       <div class="review-product">Membeli: HARAMAIN OUD 12ml</div>
     </div>
@@ -279,7 +256,7 @@
       </div>
       <div class="review-stars">★★★★★</div>
       <div class="review-text">"Sesuai ekspektasi! Non-alkohol dan harumnya lembut nggak bikin pusing. Rekomended belanja di NajibStore."</div>
-      <img src="ulasan1.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
+      <img src="assets/images/ulasan1.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
       <br>
       <div class="review-product">Membeli: DALAL 6ml</div>
     </div>
@@ -294,7 +271,7 @@
       </div>
       <div class="review-stars">★★★★★</div>
       <div class="review-text">"Barang ori, dapet diskon lagi. Kaos LP-nya juga pas ukurannya. Hatur nuhun gan!"</div>
-      <img src="kaoslp.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
+      <img src="assets/images/kaoslp.jpg" alt="Foto Bukti Pembeli" class="review-img-thumb">
       <br>
       <div class="review-product">Membeli: KAOS BAND METAL LINKIN PARK</div>
     </div>
@@ -531,7 +508,7 @@
     <span class="nav-icon">🛒</span> Keranjang
   </div>
   <div class="nav-item" onclick="openWishlistModal()">
-    <span class="nav-icon">❤️</span> Wishlist
+    <span class="nav-icon">❤️</span> Favorit
   </div>
 </nav>
 
@@ -554,8 +531,8 @@
     <div><span>Metode</span><strong id="paymentMethod"></strong></div>
     <div class="payment-total"><span>Total pembayaran</span><strong id="paymentTotal"></strong></div>
   </div>
-  <img id="paymentQris" class="payment-qris" src="qris-najibstore.jpeg" alt="QRIS statis NajibStore" hidden>
-  <a id="paymentQrisDownload" class="payment-download" href="qris-najibstore.jpeg" download="QRIS-NajibStore.jpeg" hidden>Simpan gambar QRIS</a>
+  <img id="paymentQris" class="payment-qris" src="assets/images/qris-najibstore.jpeg" alt="QRIS statis NajibStore" hidden>
+  <a id="paymentQrisDownload" class="payment-download" href="assets/images/qris-najibstore.jpeg" download="QRIS-NajibStore.jpeg" hidden>Simpan gambar QRIS</a>
   <p id="paymentInstructions" class="payment-instructions"></p>
   <p id="paymentError" class="payment-error" role="alert"></p>
   <button type="button" id="paymentConfirm" class="payment-confirm" onclick="confirmPayment()">Saya Sudah Membayar &amp; Lanjut WhatsApp</button>
@@ -563,6 +540,6 @@
 </dialog>
 
 <!-- Panggil File JavaScript Terpisah -->
-<script src="script.js?v=20261219-status3"></script>
+<script src="script.js?v=20261228-home-redesign"></script>
 </body>
 </html>

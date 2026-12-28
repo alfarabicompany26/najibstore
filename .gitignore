@@ -1,0 +1,16 @@
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Local tooling and operating system files
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
