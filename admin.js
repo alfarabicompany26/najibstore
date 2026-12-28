@@ -388,6 +388,15 @@ async function saveProduct(event) {
   }
 }
 
+const passwordToggle = document.getElementById("togglePassword");
+passwordToggle?.addEventListener("click", () => {
+  const passwordInput = document.getElementById("password");
+  const showingPassword = passwordInput.type === "password";
+  passwordInput.type = showingPassword ? "text" : "password";
+  passwordToggle.setAttribute("aria-pressed", String(showingPassword));
+  passwordToggle.setAttribute("aria-label", showingPassword ? "Sembunyikan password" : "Tampilkan password");
+});
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submitButton = loginForm.querySelector("button[type=submit]");
