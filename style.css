@@ -1769,6 +1769,31 @@ body{background:#f5f5f5;color:#202124;padding-bottom:calc(94px + env(safe-area-i
 .shortcut.is-tapped{color:#d71920;transform:translateY(-2px)}
 .shortcut.is-tapped .shortcut-icon{transform:scale(.9);background:linear-gradient(145deg,#ffe7a0,#ffcc32);box-shadow:0 3px 8px rgba(195,22,32,.16)}
 @media(max-width:360px){.header{padding-left:10px;padding-right:10px}.header-row{gap:7px}.logo{font-size:17px}.seller-entry{flex-basis:36px;width:36px;height:38px}.search input{height:38px;font-size:11px}}
+
+/* Branded bottom navigation icons */
+.nav-icon{width:29px;height:27px;display:grid;place-items:center;margin-bottom:3px}
+.nav-icon svg{width:23px;height:23px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s ease,filter .2s ease}
+.nav-icon svg .nav-accent{stroke:#e3ae00;stroke-width:2.2}
+.nav-item.active .nav-icon svg{filter:drop-shadow(0 2px 2px rgba(215,25,32,.12));animation:navIconPop .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes navIconPop{0%{transform:scale(.8) translateY(2px)}65%{transform:scale(1.16) translateY(-3px)}100%{transform:scale(1) translateY(0)}}
+.nav-item.active .nav-icon svg .nav-accent{stroke:#f0b900}
+
+/* Short welcoming cat loader */
+.site-loader{position:fixed;inset:0;z-index:5000;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;background:linear-gradient(160deg,#fffdf7,#fff4d9);opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+.site-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-brand{font-size:clamp(28px,8vw,38px);font-weight:950;letter-spacing:-1.2px;color:#d71920}.loader-brand span{color:#e2af00}
+.loader-stage{width:min(220px,74vw);height:78px;position:relative;display:grid;align-items:end}
+.loader-track{position:relative;width:100%;height:68px;overflow:hidden}
+.loader-cat{position:absolute;left:0;bottom:3px;width:105px;height:64px;overflow:visible;animation:catWalkAcross 1.65s ease-in-out infinite alternate}
+.loader-cat .cat-tail,.loader-cat .cat-face,.loader-cat .cat-ear,.loader-cat .cat-legs path{fill:none;stroke:#b91d25;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.loader-cat .cat-body{fill:#ffd348;stroke:#d71920;stroke-width:2}.loader-cat .cat-head{fill:#fffaf0;stroke:#d71920;stroke-width:2}.loader-cat .cat-ear{fill:#ffe7a1}.loader-cat .cat-face{stroke-width:1.8}.loader-cat .cat-collar{fill:none;stroke:#e3ae00;stroke-width:4;stroke-linecap:round}.loader-cat .cat-ground{fill:none;stroke:#ecd99d;stroke-width:2;stroke-linecap:round}
+.loader-cat .leg-a,.loader-cat .leg-d{transform-box:fill-box;transform-origin:top center;animation:catLeg .28s ease-in-out infinite alternate}.loader-cat .leg-b,.loader-cat .leg-c{transform-box:fill-box;transform-origin:top center;animation:catLeg .28s ease-in-out .14s infinite alternate-reverse}
+@keyframes catWalkAcross{from{transform:translateX(0)}to{transform:translateX(calc(min(220px,74vw) - 105px))}}
+@keyframes catLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.loader-dots{position:absolute;right:14px;bottom:7px;display:flex;gap:4px}.loader-dots i{width:5px;height:5px;border-radius:50%;background:#d71920;animation:loaderDot .7s ease-in-out infinite alternate}.loader-dots i:nth-child(2){animation-delay:.18s}.loader-dots i:nth-child(3){animation-delay:.36s}
+@keyframes loaderDot{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
+.loader-caption{margin:0;color:#725e35;font-size:12px;font-weight:700;letter-spacing:.02em}
+@media(prefers-reduced-motion:reduce){.nav-item.active .nav-icon svg,.loader-cat,.loader-cat .cat-legs path,.loader-dots i{animation:none}.site-loader,.nav-icon svg,.nav-item,.shortcut,.shortcut-icon{transition:none}}
 @media(min-width:600px){.recommendation-products{grid-template-columns:repeat(4,minmax(0,1fr))}.smart-actions{grid-template-columns:repeat(3,160px)}}
 @media(max-width:380px){.smart-tools,.recommend-section{padding:11px}.smart-actions{gap:5px}.smart-actions button{padding:8px 3px}.smart-actions button small{font-size:7px}.wishlist-strip{padding:10px}.wishlist-strip button{font-size:9px}}
 
