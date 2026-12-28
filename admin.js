@@ -495,11 +495,12 @@ ordersList.addEventListener("submit", async (event) => {
     try {
       const { data, error } = await supabase.from("orders").update({ payment_status: paymentStatus })
         .eq("id", paymentForm.dataset.paymentForm).select("id").maybeSingle();
-      if (error || !data) throw new Error("Status pembayaran belum tersimpan.");
+      if (error) throw error;
+      if (!data) throw new Error("Pesanan tidak ditemukan atau akun ini tidak memiliki izin untuk mengubah pembayaran.");
       await loadOrders();
       dashboardMessage.textContent = "Status pembayaran berhasil diperbarui.";
     } catch (error) {
-      dashboardMessage.textContent = error.message || "Status pembayaran gagal disimpan.";
+      dashboardMessage.textContent = `Status pembayaran gagal disimpan: ${error.message || "Terjadi kesalahan."}`;
     } finally {
       button.disabled = false;
     }
