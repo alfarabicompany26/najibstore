@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css?v=20261228-loader-nav-v4">
+<link rel="stylesheet" href="style.css?v=20261228-nav-layout-v6">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -62,9 +62,10 @@
       <span class="search-icon">🔍</span>
     </div>
 
-    <a class="seller-entry" href="admin.html" aria-label="Masuk sebagai penjual ke dashboard admin" title="Dashboard penjual">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 5.5 4h13L20 10v2a2 2 0 0 1-3.5 1.3A2 2 0 0 1 13 13a2 2 0 0 1-3.5.3A2 2 0 0 1 6 13a2 2 0 0 1-2-1z"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/><path class="seller-accent" d="M4.5 10h15"/></svg>
-    </a>
+    <button class="cart-button" type="button" onclick="openCart()" aria-label="Buka keranjang">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h2l2.2 11.5a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+      <span class="cart-number" id="cartCount">0</span>
+    </button>
   </div>
 </header>
 
@@ -517,12 +518,9 @@
   <button class="nav-item" type="button" onclick="setNavActive(this); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8zm4 0a4 4 0 0 1 8 0"/><path class="nav-accent" d="M8 12v2m8-2v2"/></svg></span> Produk
   </button>
-  <button class="nav-item" type="button" onclick="setNavActive(this); openCart()">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h2l2.2 11.5a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path class="nav-accent" d="M12 7v5m-2.5-2.5h5"/></svg><span class="nav-cart-count" id="cartCount">0</span></span> Keranjang
-  </button>
-  <button class="nav-item" type="button" onclick="setNavActive(this); openWishlistModal()">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 11.1-8.8 11.1S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8.8 2.6z"/><path class="nav-accent" d="M5.5 8.5c0-1.2.8-2.1 1.9-2.3"/></svg></span> Favorit
-  </button>
+  <a class="nav-item seller-nav" href="admin.html" aria-label="Masuk sebagai penjual ke dashboard admin" title="Dashboard penjual">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 5.5 4h13L20 10v2a2 2 0 0 1-3.5 1.3A2 2 0 0 1 13 13a2 2 0 0 1-3.5.3A2 2 0 0 1 6 13a2 2 0 0 1-2-1z"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/><path class="nav-accent" d="M4.5 10h15"/></svg></span> Penjual
+  </a>
 </nav>
 
 
