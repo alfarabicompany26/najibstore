@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css?v=20261228-home-redesign">
+<link rel="stylesheet" href="style.css?v=20261228-brand-icons">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -102,14 +102,14 @@
 </section>
 
 <section class="home-shortcuts" aria-label="Pintasan layanan NajibStore">
-  <button class="shortcut" onclick="filterCategory('Semua', document.querySelector('.category')); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon blue">🧴</span><span>Parfum</span></button>
-  <button class="shortcut" onclick="openDigitalService('kuota')"><span class="shortcut-icon cyan">📱</span><span>Pulsa & Data</span></button>
-  <button class="shortcut" onclick="openDigitalService('game')"><span class="shortcut-icon purple">🎮</span><span>Top Up Game</span></button>
-  <button class="shortcut" onclick="document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon pink">🎟️</span><span>Voucher Promo</span></button>
-  <button class="shortcut" onclick="openTrackingModal()"><span class="shortcut-icon orange">📦</span><span>Lacak Pesanan</span></button>
-  <button class="shortcut" onclick="openInfoModal()"><span class="shortcut-icon blue">ℹ️</span><span>Cara Order</span></button>
-  <button class="shortcut" onclick="openAddressModal()"><span class="shortcut-icon green">📍</span><span>Alamat Toko</span></button>
-  <button class="shortcut" onclick="openAboutModal()"><span class="shortcut-icon purple">🏪</span><span>Tentang Toko</span></button>
+  <button class="shortcut" onclick="filterCategory('Semua', document.querySelector('.category')); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8h12v6H18zM20 14v5l-7 7v13h22V26l-7-7v-5"/><path d="M13 27h22"/><path class="icon-accent" d="M24 28c2 3 2 5 0 7-2-2-2-4 0-7z"/></svg></span><span>Parfum</span></button>
+  <button class="shortcut" onclick="openDigitalService('kuota')"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="6" width="22" height="36" rx="4"/><path d="M19 11h10M21 36h6"/><path class="icon-accent" d="M38 17c3 3 3 7 0 10M41 14c5 5 5 11 0 16"/></svg></span><span>Pulsa & Data</span></button>
+  <button class="shortcut" onclick="openDigitalService('game')"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 17h18c5 0 8 4 9 9l2 10c.5 3-3 5-5 3l-7-6H16l-7 6c-2 2-5 0-4-3l2-10c1-5 3-9 8-9z"/><path d="M14 23v8M10 27h8"/><circle class="icon-accent" cx="31" cy="25" r="2"/><circle class="icon-accent" cx="36" cy="30" r="2"/></svg></span><span>Top Up Game</span></button>
+  <button class="shortcut" onclick="document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 15h34v7a5 5 0 0 0 0 10v7H7v-7a5 5 0 0 0 0-10z"/><path class="icon-accent" d="M26 18v3m0 5v3m0 5v3M18 33l12-13"/></svg></span><span>Voucher Promo</span></button>
+  <button class="shortcut" onclick="openTrackingModal()"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18 24 9l17 9v21H7zM7 18l17 9 17-9M24 27v12"/><path class="icon-accent" d="M16 14l17 9"/></svg></span><span>Lacak Pesanan</span></button>
+  <button class="shortcut" onclick="openInfoModal()"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M24 22v12"/><circle class="icon-accent-fill" cx="24" cy="15" r="1.8"/></svg></span><span>Cara Order</span></button>
+  <button class="shortcut" onclick="openAddressModal()"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 20c0 10-14 22-14 22S10 30 10 20a14 14 0 1 1 28 0z"/><circle class="icon-accent" cx="24" cy="20" r="5"/></svg></span><span>Alamat Toko</span></button>
+  <button class="shortcut" onclick="openAboutModal()"><span class="shortcut-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 21 24 8l18 13M10 20v21h28V20M7 41h34M17 41V28h14v13"/><path class="icon-accent" d="M11 19h26"/></svg></span><span>Tentang Toko</span></button>
 </section>
 
 
