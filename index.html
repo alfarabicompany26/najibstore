@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css?v=20261228-brand-icons">
+<link rel="stylesheet" href="style.css?v=20261228-nav-motion-v3">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -42,16 +42,9 @@
       <span class="search-icon">🔍</span>
     </div>
 
-    <button
-      class="cart-button"
-      onclick="openCart()"
-    >
-      🛒
-      <span
-        class="cart-number"
-        id="cartCount"
-      >0</span>
-    </button>
+    <a class="seller-entry" href="admin.html" aria-label="Masuk sebagai penjual ke dashboard admin" title="Dashboard penjual">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 5.5 4h13L20 10v2a2 2 0 0 1-3.5 1.3A2 2 0 0 1 13 13a2 2 0 0 1-3.5.3A2 2 0 0 1 6 13a2 2 0 0 1-2-1z"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/><path class="seller-accent" d="M4.5 10h15"/></svg>
+    </a>
   </div>
 </header>
 
@@ -498,18 +491,18 @@
      BOTTOM NAV
 ========================= -->
 <nav class="bottom-nav">
-  <div class="nav-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <button class="nav-item active" type="button" aria-current="page" onclick="setNavActive(this); window.scrollTo({top:0,behavior:'smooth'})">
     <span class="nav-icon">🏠</span> Beranda
-  </div>
-  <div class="nav-item" onclick="document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})">
+  </button>
+  <button class="nav-item" type="button" onclick="setNavActive(this); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})">
     <span class="nav-icon">🛍️</span> Produk
-  </div>
-  <div class="nav-item" onclick="openCart()">
-    <span class="nav-icon">🛒</span> Keranjang
-  </div>
-  <div class="nav-item" onclick="openWishlistModal()">
+  </button>
+  <button class="nav-item" type="button" onclick="setNavActive(this); openCart()">
+    <span class="nav-icon">🛒<span class="nav-cart-count" id="cartCount">0</span></span> Keranjang
+  </button>
+  <button class="nav-item" type="button" onclick="setNavActive(this); openWishlistModal()">
     <span class="nav-icon">❤️</span> Favorit
-  </div>
+  </button>
 </nav>
 
 
@@ -540,6 +533,6 @@
 </dialog>
 
 <!-- Panggil File JavaScript Terpisah -->
-<script src="script.js?v=20261228-home-redesign"></script>
+<script src="script.js?v=20261228-nav-motion-v3"></script>
 </body>
 </html>
