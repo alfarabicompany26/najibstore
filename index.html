@@ -6,7 +6,7 @@
 <title>NajibStore</title>
 
 <!-- Panggil File CSS Terpisah -->
-<link rel="stylesheet" href="style.css?v=20261228-nav-layout-v6">
+<link rel="stylesheet" href="style.css?v=20261228-seller-loader-v7">
 <style>
 /* FIX: Bottom navigation tetap tampil di tablet & desktop. */
 @media (min-width: 768px) {
@@ -518,7 +518,10 @@
   <button class="nav-item" type="button" onclick="setNavActive(this); document.getElementById('produk-section').scrollIntoView({behavior:'smooth'})">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8zm4 0a4 4 0 0 1 8 0"/><path class="nav-accent" d="M8 12v2m8-2v2"/></svg></span> Produk
   </button>
-  <a class="nav-item seller-nav" href="admin.html" aria-label="Masuk sebagai penjual ke dashboard admin" title="Dashboard penjual">
+  <button class="nav-item" type="button" onclick="setNavActive(this); openWishlistModal()">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 11.1-8.8 11.1S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8.8 2.6z"/><path class="nav-accent" d="M5.5 8.5c0-1.2.8-2.1 1.9-2.3"/></svg></span> Favorit
+  </button>
+  <a class="nav-item seller-nav" href="admin.html" onclick="setNavActive(this); navigateToAdmin(event)" aria-label="Masuk sebagai penjual ke dashboard admin" title="Dashboard penjual">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 5.5 4h13L20 10v2a2 2 0 0 1-3.5 1.3A2 2 0 0 1 13 13a2 2 0 0 1-3.5.3A2 2 0 0 1 6 13a2 2 0 0 1-2-1z"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/><path class="nav-accent" d="M4.5 10h15"/></svg></span> Penjual
   </a>
 </nav>
@@ -551,7 +554,7 @@
 </dialog>
 
 <!-- Panggil File JavaScript Terpisah -->
-<script src="script.js?v=20261228-loader-nav-v4"></script>
+<script src="script.js?v=20261228-seller-loader-v7"></script>
 <script>
 (() => {
   const loader = document.getElementById("siteLoader");
@@ -559,10 +562,7 @@
   const startedAt = performance.now();
   const hideLoader = () => {
     const remaining = Math.max(0, 700 - (performance.now() - startedAt));
-    window.setTimeout(() => {
-      loader.classList.add("is-hidden");
-      window.setTimeout(() => loader.remove(), 450);
-    }, remaining);
+      window.setTimeout(() => loader.classList.add("is-hidden"), remaining);
   };
   if (document.readyState === "complete") hideLoader();
   else window.addEventListener("load", hideLoader, { once: true });
